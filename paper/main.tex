@@ -43,7 +43,7 @@
 \begin{abstract}
 Let $\cH$ be a separable Hilbert space and $\cS(\cH)$ be the set of quantum states equipped with the trace-norm topology. For a positive self-adjoint operator $H$ on $\cH$, let $g(H) := \inf\{\lambda > 0 : \Tr e^{-\lambda H} < +\infty\}$ and $\cK_{H,h} := \{\rho \in \cS(\cH) : \Tr(H\rho) \le h\}$. It is classical that the von Neumann entropy $S(\rho) = -\Tr(\rho \ln \rho)$ is continuous on $\cK_{H,h}$ whenever $g(H) = 0$. In 2012, M.~E.~Shirokov (\texttt{arXiv:1201.1093}) proved the converse in the commutative (Shannon) setting and formulated two equivalent open conjectures for general non-commuting subsets of quantum states: Conjecture~1 asks whether every nonempty closed convex subset $\cA \subseteq \cS(\cH)$ on which $S$ is continuous is contained in $\cK_{H,h}$ for some positive self-adjoint Hamiltonian $H$ with $g(H) = 0$ and $h > 0$; Conjecture~2 asks for a state $\sigma \in \cS(\cH)$ such that $\rho \mapsto D(\rho \| \sigma)$ is continuous and bounded on $\cA$; and an equivalent formulation asks for an orthonormal basis in which the diagonal Shannon entropy is continuous on $\cA$.
 
-We prove both conjectures unconditionally for every separable Hilbert space $\cH$, and strengthen them by constructing a positive self-adjoint Hamiltonian $H'$ with $g(H') = 0$ whose mean-energy functional $\rho \mapsto \Tr(H'\rho)$ is itself continuous and bounded on $\cA$. The proof is completely self-contained and introduces four steps that bridge the non-commutative obstruction: (i) a quantitative infinite-dimensional Araki and Lieb block-pinching bound $\eta(A) \le \eta(PAP) + \eta(QAQ) \le \eta(A) + \Tr(A)\,h_2(\Tr(QA)/\Tr(A))$; (ii) uniform tail-entropy convergence $\sup_{\rho \in \cA} \eta(P_n^\perp \rho P_n^\perp) \to 0$ in any prescribed orthonormal basis; (iii) a dyadic block-pinching amplifier $\Psi(\rho) = \sum_{k=1}^\infty 2^k Q_k \rho Q_k$ that eliminates inter-block coherences while preserving intra-block coherences, mapping $\cA$ onto a compact convex set $\widehat{\cB}$ of block-diagonal states with uniform entropy bound $S_*(n_1) = \ln n_1 + e^{-1} + 1 + 5\ln 2$; and (iv) finite-dimensional hyperplane separation producing a block-diagonal minimax Gibbs state $\gamma_* \in \widehat{\cB}$, from which $H$ and its rational sublinear mollification $H'$ are explicitly built with closed-form energy and partition-function bounds. Notably, the eigenbasis of $H$ differs from any prescribed orthonormal basis solely by unitary rotations inside finite-dimensional blocks $Q_k$. We also construct an explicit dyadic-shell pure-state witness proving that block-local basis rotation is indispensable, establish sharpness of every hypothesis, and accompany the proof with exact zero-float rational interval certificates, 60-digit precision checks, adversarial tests, and a pure \texttt{Init}-only Lean~4.36.0 mechanization of the underlying finite-sum and exact witness identities.
+Following Shirokov's convention, continuity of an entropy or relative-entropy functional on a subset of states means finite-valued continuity into $\mathbb{R}$. We prove both conjectures unconditionally for every separable Hilbert space $\cH$, and strengthen them by constructing a positive self-adjoint Hamiltonian $H'$ with $g(H') = 0$ whose mean-energy functional $\rho \mapsto \Tr(H'\rho)$ is itself continuous and bounded on $\cA$. Building on standard foundations of functional analysis and quantum information theory without invoking infinite-dimensional modular operator theory, the proof combines four steps to bridge the non-commutative obstruction: (i) a quantitative infinite-dimensional Araki-Lieb block-pinching bound $\eta(A) \le \eta(PAP) + \eta(QAQ) \le \eta(A) + \Tr(A)\,h_2(\Tr(QA)/\Tr(A))$; (ii) uniform tail-entropy convergence $\sup_{\rho \in \cA} \eta(P_n^\perp \rho P_n^\perp) \to 0$ in any prescribed orthonormal basis; (iii) a dyadic block-pinching amplifier $\Psi(\rho) = \sum_{k=1}^\infty 2^k Q_k \rho Q_k$ that eliminates inter-block coherences while preserving intra-block coherences, whose normalized image $\widehat{\Psi}(\cA) = \{\Psi(\rho)/\Tr(\Psi(\rho)) : \rho \in \cA\} =: \widehat{\cB}$ is a compact convex set of block-diagonal states with uniform entropy bound $S_*(n_1) = \ln n_1 + e^{-1} + 1 + 5\ln 2$; and (iv) finite-dimensional hyperplane separation producing a block-diagonal Gibbs reference state $\gamma_* \in \widehat{\cB}$, from which $H$ and its rational sublinear mollification $H'$ are explicitly built with closed-form energy and partition-function bounds. Notably, the eigenbasis of $H$ differs from any prescribed orthonormal basis solely by unitary rotations inside finite-dimensional blocks $Q_k$. We also construct an explicit dyadic-shell pure-state witness showing that leaving a prescribed basis unrotated can fail even on a singleton pure state, establish necessity of the key structural hypotheses and sharpness of the pinching coefficient, and accompany the analytic proof with exact zero-float rational interval enclosures, 60-digit working-precision numerical checks, adversarial tests, and a pure \texttt{Init}-only Lean~4.36.0 mechanization of 17 finite-sum, algebraic, and witness-recurrence identities.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -52,7 +52,7 @@ Let $\cH$ be a separable complex Hilbert space, let $\cT(\cH)$ denote the Banach
 \begin{equation}\label{eq:eta-def}
 \eta(A) := -\Tr(A \ln A) = -\sum_{i \ge 1} \lambda_i \ln \lambda_i.
 \end{equation}
-When $\Tr A \le 1$, every eigenvalue satisfies $\lambda_i \in [0,1]$, so every summand $-\lambda_i \ln \lambda_i$ is nonnegative and $\eta(A) \in [0, +\infty]$ is unconditionally well defined. For a state $\rho \in \cS(\cH)$, $S(\rho) := \eta(\rho)$ is the von Neumann entropy. (We use $S(\rho)$ for von Neumann entropy and $H, H'$ for positive self-adjoint Hamiltonians to avoid any symbol collision between entropy and Hamiltonian.)
+When $\Tr A \le 1$, every eigenvalue satisfies $\lambda_i \in [0,1]$, so every summand $-\lambda_i \ln \lambda_i$ is nonnegative and $\eta(A) \in [0, +\infty]$ is unconditionally well defined. For a state $\rho \in \cS(\cH)$, $S(\rho) := \eta(\rho)$ is the von Neumann entropy. (We use $S(\rho)$ for von Neumann entropy and $H, H'$ for positive self-adjoint Hamiltonians to avoid any symbol collision between entropy and Hamiltonian.) Throughout this paper, following Shirokov~\cite[Section~2, p.~7]{Shirokov2010}, \emph{continuity} of an extended-real entropy or relative-entropy functional on a subset $\cA \subseteq \cS(\cH)$ always means \emph{finite-valued continuity}, that is, the functional takes finite values on $\cA$ and is continuous into $\mathbb{R}$. For any positive trace-class operator $X$, we write $\supp(X)$ consistently for its orthogonal support projection onto $(\ker X)^\perp$.
 
 For a positive self-adjoint operator $H$ on $\cH$ with spectral decomposition $H = \int_{[0,\infty)} t\, dE_H(t)$ and a positive trace-class operator $A \in \cT_+(\cH)$ with spectral decomposition $A = \sum_{a} s_a |\phi_a\rangle\langle\phi_a|$ ($s_a > 0$), the generalized expectation $\Tr(HA) \in [0,+\infty]$ is defined via the quadratic form of $H^{1/2}$:
 \begin{equation}\label{eq:energy-def}
@@ -72,14 +72,14 @@ Following Lindblad~\cite{Lindblad1973,Lindblad1974}, for two states $\rho, \sigm
 \begin{equation}\label{eq:relent-def}
 D(\rho \| \sigma) := \sum_{a,b} |\langle \phi_a | \psi_b \rangle|^2 \bigl( s_a (\ln s_a - \ln \sigma_b) - (s_a - \sigma_b) \bigr) \in [0, +\infty],
 \end{equation}
-where each term is nonnegative by Klein's scalar inequality $x(\ln x - \ln y) - (x - y) \ge 0$ for $x \ge 0$ and $y > 0$ (with the convention $x\ln(x/0) = +\infty$ for $x > 0$ and $0\ln(0/0) = 0$).
+where each term is nonnegative by Klein's scalar inequality $x(\ln x - \ln y) - (x - y) \ge 0$ for $x \ge 0$ and $y > 0$ (with the conventions $x\ln(x/0) = +\infty$ for $x > 0$, $0\ln(0/0) = 0$, and $|\langle \phi_a | \psi_b \rangle|^2 \cdot (+\infty) := 0$ whenever $\langle \phi_a | \psi_b \rangle = 0$).
 
-In infinite-dimensional quantum information theory, the von Neumann entropy $S$ is concave, nonnegative, and lower semicontinuous on $\cS(\cH)$, but takes the value $+\infty$ on a dense subset of $\cS(\cH)$~\cite{Wehrl1978,Holevo2001}. It has been known since Wehrl~\cite{Wehrl1978} and Shirokov~\cite{Shirokov2006,Shirokov2010} that for any positive self-adjoint $H$ and $h > 0$:
+In infinite-dimensional quantum information theory, the von Neumann entropy $S$ is concave, nonnegative, and lower semicontinuous on $\cS(\cH)$, but takes the value $+\infty$ on a dense subset of $\cS(\cH)$~\cite{Wehrl1978,Holevo2001}. For any positive self-adjoint operator $H$ with purely discrete spectrum of finite multiplicity (an $\cH$-operator) and minimum eigenvalue $h_m(H)$, it has been shown by Wehrl~\cite{Wehrl1978} and Shirokov~\cite[Proposition~1a, pp.~7 to~8]{Shirokov2006} that for every $h > h_m(H)$:
 \begin{align*}
 S \text{ is finite on } \cK_{H,h} &\iff g(H) < +\infty, \\
-S \text{ is continuous on } \cK_{H,h} &\iff g(H) = 0,
+S \text{ is finite and continuous on } \cK_{H,h} &\iff g(H) = 0,
 \end{align*}
-and Shirokov~\cite[Corollary~5]{Shirokov2006} established that finiteness of $S$ on a closed convex set $\cA \subseteq \cS(\cH)$ is equivalent to the existence of $H$ with $g(H) < +\infty$ and $h > 0$ such that $\cA \subseteq \cK_{H,h}$. To complete this fundamental characterization, Shirokov~\cite{Shirokov2012} proved the corresponding continuity equivalence in the commutative (classical Shannon entropy) case (\cite[Proposition~1]{Shirokov2012}), verified special non-commuting cases (\cite[Proposition~2(i) to (iii)]{Shirokov2012}), and formulated two equivalent conjectures for general subsets of quantum states:
+while the sufficient implications ($g(H) < +\infty \Rightarrow S$ is finite on $\cK_{H,h}$, and $g(H) = 0 \Rightarrow S$ is finite and continuous on $\cK_{H,h}$) hold for every positive self-adjoint $H$ and every $h > 0$. Moreover, Shirokov~\cite[Corollary~5; published Part~I, Corollary~7]{Shirokov2006} established that finiteness of $S$ on a closed convex set $\cA \subseteq \cS(\cH)$ is equivalent to the existence of $H$ with $g(H) < +\infty$ and $h > 0$ such that $\cA \subseteq \cK_{H,h}$. To complete this fundamental characterization, Shirokov~\cite{Shirokov2012} proved the corresponding continuity equivalence in the commutative (classical Shannon entropy) case (\cite[Proposition~1]{Shirokov2012}), verified special non-commuting cases (\cite[Proposition~2(i) to (iii)]{Shirokov2012}), and formulated two equivalent conjectures for general subsets of quantum states:
 
 \begin{itemize}
 \item \textbf{Shirokov Conjecture~1 (\cite[Section~3, p.~4]{Shirokov2012}):} Every closed convex set $\cA \subseteq \cS(\cH)$ on which the von Neumann entropy is continuous is contained in $\cK_{H,h}$ for some positive self-adjoint operator $H$ with $g(H) = 0$ and $h > 0$.
@@ -92,11 +92,11 @@ The main theorem of this paper resolves all three formulations unconditionally i
 \begin{theorem}[Complete Resolution of Shirokov's Conjectures~1 and~2]\label{thm:main}
 Let $\cH$ be a separable Hilbert space and let $\cA \subseteq \cS(\cH)$ be a nonempty closed convex subset of quantum states \textup{(}with respect to the trace-norm topology\textup{)}. The following five conditions are equivalent:
 \begin{enumerate}
-\item[\textup{(1)}] The von Neumann entropy $\rho \mapsto S(\rho)$ is continuous on $\cA$.
+\item[\textup{(1)}] The von Neumann entropy $\rho \mapsto S(\rho)$ is finite and continuous on $\cA$.
 \item[\textup{(2)}] There exist a positive self-adjoint operator $H$ on $\cH$ with $g(H) = 0$ and a constant $h > 0$ such that $\cA \subseteq \cK_{H,h}$ \textup{(Shirokov Conjecture~1)}.
 \item[\textup{(3)}] There exists a positive self-adjoint operator $H'$ on $\cH$ with $g(H') = 0$ such that the mean-energy functional $\rho \mapsto \Tr(H'\rho)$ is continuous and bounded on $\cA$.
-\item[\textup{(4)}] The von Neumann entropy $S$ is continuous on $\cA$ and there exists a full-rank state $\sigma \in \cS(\cH)$ with $S(\sigma) < +\infty$ such that the quantum relative entropy $\rho \mapsto D(\rho \| \sigma)$ is continuous and bounded on $\cA$ \textup{(Shirokov Conjecture~2)}.
-\item[\textup{(5)}] There exists an orthonormal basis $\{|f_j\rangle\}$ of $\cH$ such that the diagonal Shannon entropy $\rho \mapsto -\sum_j \langle f_j | \rho | f_j \rangle \ln \langle f_j | \rho | f_j \rangle$ is continuous on $\cA$.
+\item[\textup{(4)}] The von Neumann entropy $S$ is finite and continuous on $\cA$, and there exists a full-rank state $\sigma \in \cS(\cH)$ with $S(\sigma) < +\infty$ such that the quantum relative entropy $\rho \mapsto D(\rho \| \sigma)$ is finite, continuous, and bounded on $\cA$ \textup{(Shirokov Conjecture~2)}.
+\item[\textup{(5)}] There exists an orthonormal basis $\{|f_j\rangle\}$ of $\cH$ such that the diagonal Shannon entropy $\rho \mapsto -\sum_j \langle f_j | \rho | f_j \rangle \ln \langle f_j | \rho | f_j \rangle$ is finite and continuous on $\cA$.
 \end{enumerate}
 Moreover, when $\dim \cH = \infty$ and \textup{(1)} holds, for any prescribed orthonormal basis $\{|e_i\rangle\}_{i=1}^\infty$ of $\cH$ with partial projections $P_n = \sum_{i=1}^n |e_i\rangle\langle e_i|$, there exists a strictly increasing cutoff sequence $0 = n_0 < n_1 < n_2 < \dots$ such that the operators $H, H'$, the state $\sigma$, and the basis $\{|f_j\rangle\}$ in \textup{(2)} to \textup{(5)} can be chosen block-diagonal with respect to the finite-dimensional blocks $Q_k := P_{n_k} - P_{n_{k-1}}$ ($k \ge 1$), with the explicit quantitative bounds
 \begin{equation}\label{eq:explicit-bounds}
@@ -111,20 +111,20 @@ and, for every $\lambda > 0$, setting $K(\lambda) := \max(1, \lceil \log_2(1/\la
 As an immediate application, Theorem~\ref{thm:main} removes the finite-dimensionality restriction $\dim \cK < +\infty$ from Shirokov's output-entropy result~\cite[Proposition~2(iii)]{Shirokov2012}.
 
 \begin{corollary}[Continuous Output Entropy of Positive Linear Maps]\label{cor:maps}
-Let $\cK$ and $\cH$ be separable Hilbert spaces, let $\cC \subseteq \cS(\cK)$ be a nonempty compact convex subset of states, and let $\Phi : \cT(\cK) \to \cT(\cH)$ be a bounded positive linear map satisfying $\Phi(\cC) \subseteq \cS(\cH)$ \textup{(in particular, any quantum channel)}. Then the output entropy $\rho \mapsto S(\Phi(\rho))$ is continuous on $\cC$ if and only if there exists a positive self-adjoint operator $H'$ on $\cH$ with $g(H') = 0$ such that $\rho \mapsto \Tr(H'\Phi(\rho))$ is continuous and bounded on $\cC$.
+Let $\cK$ and $\cH$ be separable Hilbert spaces, let $\cC \subseteq \cS(\cK)$ be a nonempty compact convex subset of states, and let $\Phi : \cT(\cK) \to \cT(\cH)$ be a bounded positive linear map satisfying $\Phi(\cC) \subseteq \cS(\cH)$ \textup{(in particular, any quantum channel)}. Then the output entropy $\rho \mapsto S(\Phi(\rho))$ is finite and continuous on $\cC$ if and only if there exists a positive self-adjoint operator $H'$ on $\cH$ with $g(H') = 0$ such that $\rho \mapsto \Tr(H'\Phi(\rho))$ is continuous and bounded on $\cC$.
 \end{corollary}
 
 \begin{remark}[Bridging the Non-Commutative Obstruction]
-In the commutative proof (\cite[Proposition~1]{Shirokov2012}), all states share a fixed diagonalizing basis $\{|e_i\rangle\}$, so coordinatewise amplification $\{x_i\} \mapsto \{y_i x_i\}$ preserves diagonal form and yields a bounded-entropy image to which \cite[Lemma~2]{Shirokov2011} applies. For non-commuting states, coordinatewise pinching in a fixed basis $\{|e_i\rangle\}$ can yield $+\infty$ Shannon entropy even on a singleton pure state (Proposition~\ref{prop:witness}), while unpinched conjugation $Y^{1/2}\rho Y^{1/2}$ mixes eigenvalues across energy scales and breaks entropy additivity. Our dyadic block-pinching amplifier $\Psi(\rho) = \sum_{k=1}^\infty 2^k Q_k \rho Q_k$ resolves this tension by destroying only inter-block coherences (restoring exact entropy additivity across $k$) while preserving all intra-block coherences inside the finite-dimensional subspaces $\ran(Q_k)$. Moreover, because $\widehat{\cB}$ consists exclusively of block-diagonal states with finite-dimensional blocks, all properties of relative entropy on $\widehat{\cB}$ reduce to sums of finite-dimensional matrix blocks, eliminating any reliance on infinite-dimensional modular operator theory.
+In the commutative proof (\cite[Proposition~1]{Shirokov2012}), all states share a fixed diagonalizing basis $\{|e_i\rangle\}$, so coordinatewise amplification $\{x_i\} \mapsto \{y_i x_i\}$ preserves diagonal form and yields a bounded-entropy image to which \cite[Lemma~2; published version, Lemma~3, p.~1546]{Shirokov2011} applies. For non-commuting states, coordinatewise pinching in a fixed basis $\{|e_i\rangle\}$ can yield $+\infty$ Shannon entropy even on a singleton pure state (Proposition~\ref{prop:witness}), while unpinched conjugation $Y^{1/2}\rho Y^{1/2}$ mixes eigenvalues across energy scales and breaks entropy additivity. Our dyadic block-pinching amplifier $\Psi(\rho) = \sum_{k=1}^\infty 2^k Q_k \rho Q_k$ resolves this tension by destroying only inter-block coherences (restoring exact entropy additivity across $k$) while preserving all intra-block coherences inside the finite-dimensional subspaces $\ran(Q_k)$. Moreover, because $\widehat{\cB}$ consists exclusively of block-diagonal states with finite-dimensional blocks, all properties of relative entropy on $\widehat{\cB}$ reduce to sums of finite-dimensional matrix blocks, eliminating any reliance on infinite-dimensional modular operator theory.
 \end{remark}
 
 \section{Compactness, Infinite-Dimensional Block Pinching, and Uniform Tail Convergence}
 
 When $\dim \cH = d < \infty$, Theorem~\ref{thm:main} holds trivially: every state has $S(\rho) \le \ln d$ continuously on $\cS(\cH)$, and choosing $H = H' = 0$, $h = 1$, $\sigma = I_\cH / d$, and any orthonormal basis gives $g(0) = 0$, $\Tr(e^{-\lambda \cdot 0}) = d$, and $D(\rho \| \sigma) = \ln d - S(\rho)$. Throughout Sections~2 to~4 we therefore assume that $\cH$ is separable and infinite-dimensional.
 
-\subsection{Self-Contained Proof of Boundedness and Compactness}
+\subsection{Boundedness and Compactness from Finite Entropy}
 
-For completeness, we first give a short self-contained proof that finiteness of $S$ on a closed convex set $\cA \subseteq \cS(\cH)$ forces both uniform boundedness of $S$ and trace-norm compactness of $\cA$ (cf.~\cite[Corollary~5]{Shirokov2006}).
+For completeness, we give a direct proof that finiteness of $S$ on a closed convex set $\cA \subseteq \cS(\cH)$ forces both uniform boundedness of $S$ and trace-norm compactness of $\cA$ (cf.~\cite[Corollary~5; published Part~I, Corollary~7]{Shirokov2006}).
 
 \begin{lemma}[Boundedness and Compactness]\label{lem:compact}
 Let $\cA \subseteq \cS(\cH)$ be a nonempty closed convex set on which $S(\rho) < +\infty$ for every $\rho \in \cA$. Then:
@@ -141,13 +141,13 @@ S(\bar{\rho}) \ge \sum_{n=1}^N 2^{-n} S(\rho_n) + 2^{-N} S(\tau_N) \ge \sum_{n=1
 \]
 Letting $N \to \infty$ gives $S(\bar{\rho}) = +\infty$, contradicting finiteness of $S$ on $\cA$.
 
-\emph{Part (b).} By Holevo's compactness criterion~\cite{Holevo2001}, a closed subset $\cA \subseteq \cS(\cH)$ is compact in trace norm if and only if for every $\varepsilon > 0$ there exists a finite-rank orthogonal projection $P$ such that $\sup_{\rho \in \cA} \Tr(P^\perp \rho) \le \varepsilon$. Suppose for contradiction that $\cA$ is not compact; then there exists $\varepsilon \in (0, 1)$ such that $\sup_{\rho \in \cA} \Tr(P^\perp \rho) > \varepsilon$ for every finite-rank projection $P$.
+\emph{Part (b).} By the trace-norm compactness criterion for subsets of $\cS(\cH)$~\cite[p.~2]{HolevoShirokov2005} (see also~\cite[Proposition~6]{Shirokov2010}), a closed subset $\cA \subseteq \cS(\cH)$ is compact in trace norm if and only if for every $\varepsilon > 0$ there exists a finite-rank orthogonal projection $P$ such that $\sup_{\rho \in \cA} \Tr(P^\perp \rho) \le \varepsilon$. Suppose for contradiction that $\cA$ is not compact; then there exists $\varepsilon \in (0, 1)$ such that $\sup_{\rho \in \cA} \Tr(P^\perp \rho) > \varepsilon$ for every finite-rank projection $P$.
 
 We construct inductively states $\rho_1, \rho_2, \dots \in \cA$ and pairwise orthogonal finite-rank projections $E_1, E_2, \dots$ satisfying $\Tr(E_j \rho_j) \ge \varepsilon / 2$ for all $j \ge 1$. Pick any $\rho_1 \in \cA$; since $\Tr \rho_1 = 1$, choose a finite-rank projection $E_1$ with $\Tr(E_1 \rho_1) \ge \varepsilon / 2$, and set $F_1 := E_1$. Given $\rho_1, \dots, \rho_{k-1}$ and finite-rank $F_{k-1} := E_1 + \dots + E_{k-1}$, our assumption yields $\rho_k \in \cA$ with $\Tr(F_{k-1}^\perp \rho_k) > \varepsilon$. Because $F_{k-1}^\perp \rho_k F_{k-1}^\perp$ is positive trace-class, we may choose a finite-rank subprojection $E_k \le F_{k-1}^\perp$ with $\Tr(E_k \rho_k) \ge \varepsilon / 2$, and set $F_k := F_{k-1} + E_k$.
 
-Fix any integer $N \ge 4$ and let $\bar{\rho}_N := \frac{1}{N} \sum_{j=1}^N \rho_j \in \cA$. Set $\bar{q}_j := \Tr(E_j \bar{\rho}_N) \ge 0$ for $1 \le j \le N$. Since $E_1, \dots, E_N$ are pairwise orthogonal, $\sum_{j=1}^N \bar{q}_j \le \Tr(\bar{\rho}_N) = 1$. By pigeonhole counting (mechanized as \texttt{pigeonhole\_\allowbreak{}half\_\allowbreak{}small} in Lean~4), the subset $G := \{j \in \{1, \dots, N\} : \bar{q}_j \le 2/N\}$ has cardinality $|G| \ge N/2$: the complementary set $B := \{j : \bar{q}_j > 2/N\}$ satisfies $1 \ge \sum_{j \in B} \bar{q}_j > |B| \cdot (2/N)$, so $|B| < N/2$ and $|G| = N - |B| \ge N/2$.
+Fix any integer $N \ge \max(4, \lceil 2\exp(2\ln 2 / \varepsilon) \rceil)$ and let $\bar{\rho}_N := \frac{1}{N} \sum_{j=1}^N \rho_j \in \cA$. Set $\bar{q}_j := \Tr(E_j \bar{\rho}_N) \ge 0$ for $1 \le j \le N$. Since $E_1, \dots, E_N$ are pairwise orthogonal, $\sum_{j=1}^N \bar{q}_j \le \Tr(\bar{\rho}_N) = 1$. Consider $G := \{j \in \{1, \dots, N\} : \bar{q}_j \le 2/N\}$ and $B := \{1, \dots, N\} \setminus G$. If $B = \emptyset$, then $|G| = N \ge N/2$; if $B \ne \emptyset$, then $1 \ge \sum_{j \in B} \bar{q}_j > |B| \cdot (2/N)$, so $|B| < N/2$ and $|G| = N - |B| \ge N/2$ (a natural-number version of this counting lemma is mechanized as \texttt{pigeonhole\_\allowbreak{}half\_\allowbreak{}small} in Lean~4).
 
-For each $j \in \{1, \dots, N\}$, consider the binary measurement channel $\mathcal{M}_j(\omega) := \Tr(E_j \omega)|1\rangle\langle 1| + \Tr(E_j^\perp \omega)|0\rangle\langle 0|$. Since $S(\bar{\rho}_N) \le S_0 < +\infty$ and $\bar{\rho}_N \ge \frac{1}{N}\rho_j$, Donald's identity and data processing for quantum relative entropy~\cite{Lindblad1974} yield
+For each $j \in \{1, \dots, N\}$, consider the binary measurement channel $\mathcal{M}_j(\omega) := \Tr(E_j \omega)|1\rangle\langle 1| + \Tr(E_j^\perp \omega)|0\rangle\langle 0|$. Since $S(\bar{\rho}_N) \le S_0 < +\infty$, every $S(\rho_j) \le S_0 < +\infty$, and $\frac{1}{N}\sum_{j=1}^N \Tr(\rho_j(-\ln \bar{\rho}_N)) = S(\bar{\rho}_N) < +\infty$ (nonnegative summands), Donald's identity~\cite{Donald1987} (see~\cite[eqs.~(2) to~(3)]{Shirokov2006}) and monotonicity of quantum relative entropy under completely positive trace-preserving channels~\cite{Lindblad1975} yield
 \begin{equation}\label{eq:compact-dp}
 S(\bar{\rho}_N) \ge S(\bar{\rho}_N) - \frac{1}{N}\sum_{j=1}^N S(\rho_j) = \frac{1}{N}\sum_{j=1}^N D(\rho_j \| \bar{\rho}_N) \ge \frac{1}{N}\sum_{j \in G} d_2\bigl(\Tr(E_j \rho_j) \,\|\, \bar{q}_j\bigr),
 \end{equation}
@@ -155,7 +155,7 @@ where $d_2(a \| b) := a\ln(a/b) + (1-a)\ln((1-a)/(1-b))$ for $a, b \in (0,1)$ (a
 \[
 d_2(a \| b) = a\ln\frac{1}{b} + (1-a)\ln\frac{1}{1-b} - h_2(a) \ge a\ln\frac{1}{b} - \ln 2.
 \]
-For every $j \in G$, we have $a_j := \Tr(E_j \rho_j) \ge \varepsilon/2$ and $0 < \bar{q}_j \le 2/N$ (since $\bar{q}_j \ge \frac{1}{N}\Tr(E_j\rho_j) \ge \frac{\varepsilon}{2N} > 0$). Hence, for $N \ge 4$,
+For every $j \in G$, we have $a_j := \Tr(E_j \rho_j) \ge \varepsilon/2$ and $0 < \bar{q}_j \le 2/N < 1$ (since $\bar{q}_j \ge \frac{1}{N}\Tr(E_j\rho_j) \ge \frac{\varepsilon}{2N} > 0$). Because $N \ge 2\exp(2\ln 2/\varepsilon)$, we have $\frac{\varepsilon}{2}\ln\frac{N}{2} - \ln 2 \ge 0$, so $|G|/N \ge 1/2$ validly yields
 \[
 S_0 \ge S(\bar{\rho}_N) \ge \frac{|G|}{N} \left(\frac{\varepsilon}{2} \ln\frac{N}{2} - \ln 2\right) \ge \frac{1}{2}\left(\frac{\varepsilon}{2}\ln\frac{N}{2} - \ln 2\right).
 \]
@@ -164,7 +164,7 @@ As $N \to \infty$, the right-hand side diverges to $+\infty$, contradicting $S_0
 
 \subsection{Quantitative Infinite-Dimensional Block-Pinching Inequality}
 
-We now prove the quantitative Araki and Lieb block-pinching bound on $\cT_+(\cH)$ directly from first principles in infinite dimensions, using only Tonelli's theorem and Klein's scalar inequality.
+We now record the quantitative Araki-Lieb block-pinching bound on $\cT_+(\cH)$ in infinite dimensions, deriving the subadditivity step directly from Schmidt decomposition, Tonelli's theorem, and Klein's scalar inequality.
 
 \begin{lemma}[Infinite-Dimensional Quantitative Block Pinching]\label{lem:pinching}
 Let $A \in \cT_+(\cH)$ satisfy $0 < \Tr(A) \le 1$, and let $P, Q$ be orthogonal projections on $\cH$ with $P + Q = I_\cH$. Setting $t := \Tr(A)$ and $q := \Tr(QA) / t \in [0, 1]$, we have
@@ -187,18 +187,15 @@ For the right inequality in the normalized case $t = 1$, we may assume $S(\rho) 
 \]
 so $S(\omega_B) = h_2(q) \le \ln 2 < +\infty$. Let $|\Psi\rangle_{ABE} \in \cH_A \otimes \cH_B \otimes \cH_E$ be a purification of $\omega_{AB}$ on a separable Hilbert space $\cH_E$ (explicitly, if $\omega_{AB} = \sum_a s_a |\chi_a\rangle\langle\chi_a|$, take $|\Psi\rangle_{ABE} = \sum_a \sqrt{s_a} |\chi_a\rangle_{AB} \otimes |e_a\rangle_E$). By Schmidt decomposition across the bipartitions $(AB)|E$ and $A|(BE)$, the reduced states satisfy $S(\omega_E) = S(\omega_{AB}) = S(\rho) < +\infty$ and $S(\omega_{BE}) = S(\omega_A) = S(P\rho P + Q\rho Q)$.
 
-We verify subadditivity $S(\omega_{BE}) \le S(\omega_B) + S(\omega_E)$ directly via Tonelli's theorem (cf.~\cite{ArakiLieb1970,LiebRuskai1973}). Let $\tau := \omega_B \otimes \omega_E \in \cS(\cH_B \otimes \cH_E)$, with spectral decomposition $\tau = \sum_j \mu_j |u_j\rangle\langle u_j|$ on $\supp(\tau) = \supp(\omega_B) \otimes \supp(\omega_E)$ where $\mu_j > 0$ and $\sum_j \mu_j = 1$. Since $\ker \omega_B \otimes \cH_E + \cH_B \otimes \ker \omega_E \subseteq \ker \omega_{BE}$, we have $\supp(\omega_{BE}) \subseteq \supp(\tau)$. Let $\{|\phi_a\rangle\}$ be an orthonormal basis of $\supp(\tau)$ consisting of eigenvectors of $\omega_{BE}$ with eigenvalues $r_a \ge 0$ ($\sum_a r_a = 1$), and set $p_{a,j} := |\langle \phi_a | u_j \rangle|^2$. By Klein's scalar inequality, every term $p_{a,j}[r_a(\ln r_a - \ln \mu_j) - (r_a - \mu_j)]$ is nonnegative. Summing over all $a, j$ by Tonelli's theorem gives
+We verify subadditivity $S(\omega_{BE}) \le S(\omega_B) + S(\omega_E)$ directly via Tonelli's theorem (cf.~\cite{ArakiLieb1970,LiebRuskai1973}). Let $\tau := \omega_B \otimes \omega_E \in \cS(\cH_B \otimes \cH_E)$, with spectral decomposition $\tau = \sum_j \mu_j |u_j\rangle\langle u_j|$ on $\ran(\supp(\tau)) = \ran(\supp(\omega_B)) \otimes \ran(\supp(\omega_E))$ where $\mu_j > 0$ and $\sum_j \mu_j = 1$. Since $\ker \omega_B \otimes \cH_E + \cH_B \otimes \ker \omega_E \subseteq \ker \omega_{BE}$, we have $\supp(\omega_{BE}) \le \supp(\tau)$. Let $\{|\phi_a\rangle\}$ be an orthonormal basis of $\ran(\supp(\tau))$ consisting of eigenvectors of $\omega_{BE}$ with eigenvalues $r_a \ge 0$ ($\sum_a r_a = 1$), and set $p_{a,j} := |\langle \phi_a | u_j \rangle|^2$. Rewriting Klein's scalar inequality in explicitly nonnegative form gives
 \[
-0 \le \sum_{a,j} p_{a,j}\bigl(r_a(\ln r_a - \ln \mu_j) - (r_a - \mu_j)\bigr).
+0 \le r_a(-\ln r_a) + r_a \le r_a(-\ln \mu_j) + \mu_j \qquad (\forall a, j).
 \]
-Observe that $\sum_{a,j} p_{a,j} r_a = \sum_a r_a = 1$, $\sum_{a,j} p_{a,j} \mu_j = \sum_j \mu_j = 1$, and
+Multiplying by $p_{a,j} \ge 0$ and summing over all $a, j$ by Tonelli's theorem (with $\sum_{a,j} p_{a,j} r_a = 1$, $\sum_{a,j} p_{a,j} \mu_j = 1$, and $\sum_{a,j} p_{a,j} r_a (-\ln \mu_j) = \sum_j \langle u_j | \omega_{BE} | u_j \rangle (-\ln \mu_j) = S(\omega_B) + S(\omega_E) < +\infty$, since $\omega_{BE}$ has marginals $\omega_B, \omega_E$) directly establishes finiteness of the left-hand sum and yields
 \[
-\sum_{a,j} p_{a,j} r_a (-\ln \mu_j) = \sum_j \langle u_j | \omega_{BE} | u_j \rangle (-\ln \mu_j) = S(\omega_B) + S(\omega_E) < +\infty,
+S(P\rho P + Q\rho Q) + 1 = S(\omega_{BE}) + 1 \le S(\omega_B) + S(\omega_E) + 1 = h_2(q) + S(\rho) + 1,
 \]
-because $\omega_{BE}$ has marginals $\omega_B$ and $\omega_E$ and $-\ln(\omega_B \otimes \omega_E) = (-\ln \omega_B) \otimes I_E + I_B \otimes (-\ln \omega_E)$ on $\supp(\tau)$. Rearranging the absolutely convergent series yields
-\[
-S(P\rho P + Q\rho Q) = S(\omega_{BE}) = \sum_a r_a (-\ln r_a) \le S(\omega_B) + S(\omega_E) = h_2(q) + S(\rho).
-\]
+whence $S(P\rho P + Q\rho Q) \le S(\rho) + h_2(q)$.
 
 Finally, for general $A \in \cT_+(\cH)$ with $0 < t = \Tr(A) \le 1$, apply the normalized inequalities to $\rho := A / t$, multiply by $t$, and add $-t \ln t$ to all three members. Using the identity $\eta(X) = \Tr(X) S(X / \Tr X) - \Tr(X)\ln\Tr(X)$ together with orthogonality of $PAP$ and $QAQ$ yields
 \[
@@ -212,7 +209,7 @@ establishing~\eqref{eq:pinching}.
 We next show that continuity of $S$ on a compact set $\cA \subseteq \cS(\cH)$ forces the unnormalized tail entropy $\eta(P_n^\perp \rho P_n^\perp)$ to vanish uniformly on $\cA$ in \emph{every} orthonormal basis.
 
 \begin{lemma}[Uniform Tail-Entropy Convergence]\label{lem:uniform-tail}
-Let $\cA \subseteq \cS(\cH)$ be a nonempty compact set on which $S$ is continuous, and let $\{|e_i\rangle\}_{i=1}^\infty$ be any orthonormal basis of $\cH$ with finite-rank partial projections $P_n := \sum_{i=1}^n |e_i\rangle\langle e_i|$ and $P_n^\perp := I_\cH - P_n$. Then
+Let $\cA \subseteq \cS(\cH)$ be a nonempty compact set on which $S$ is finite and continuous, and let $\{|e_i\rangle\}_{i=1}^\infty$ be any orthonormal basis of $\cH$ with finite-rank partial projections $P_n := \sum_{i=1}^n |e_i\rangle\langle e_i|$ and $P_n^\perp := I_\cH - P_n$. Then
 \begin{equation}\label{eq:uniform-tail}
 \lim_{n \to \infty} \sup_{\rho \in \cA} \Tr(P_n^\perp \rho) = 0 \qquad \text{and} \qquad \lim_{n \to \infty} \sup_{\rho \in \cA} \eta(P_n^\perp \rho P_n^\perp) = 0.
 \end{equation}
@@ -221,7 +218,7 @@ Let $\cA \subseteq \cS(\cH)$ be a nonempty compact set on which $S$ is continuou
 \begin{proof}
 Set $q_n(\rho) := \Tr(P_n^\perp \rho)$. Each $q_n$ is continuous on $\cA$ and decreases pointwise to $0$ as $n \to \infty$; hence by Dini's theorem on the compact set $\cA$, $\sup_{\rho \in \cA} q_n(\rho) \to 0$.
 
-We first show pointwise convergence $\eta(P_n^\perp \rho P_n^\perp) \to 0$ for every fixed $\rho \in \cA$. By the Cauchy and Schwarz inequality for trace-class operators, $\|P_n \rho P_n - \rho\|_1 \le \|P_n^\perp \rho\|_1 + \|P_n \rho P_n^\perp\|_1 \le 2\sqrt{q_n(\rho)} \to 0$. Since $S$ is lower semicontinuous on $\cS(\cH)$ and $\Tr(P_n \rho P_n) = 1 - q_n(\rho) \to 1$, the unnormalized functional $\eta(A) = \Tr(A) S(A/\Tr A) - \Tr(A)\ln\Tr(A)$ is lower semicontinuous at $\rho$, giving $\liminf_{n \to \infty} \eta(P_n \rho P_n) \ge S(\rho)$. Applying Lemma~\ref{lem:pinching} to $\rho$ with $P_n$ and $P_n^\perp$ yields
+We first show pointwise convergence $\eta(P_n^\perp \rho P_n^\perp) \to 0$ for every fixed $\rho \in \cA$. By the Cauchy-Schwarz inequality for Hilbert-Schmidt operators, $\|P_n \rho P_n - \rho\|_1 \le \|P_n^\perp \rho\|_1 + \|P_n \rho P_n^\perp\|_1 \le 2\sqrt{q_n(\rho)} \to 0$. Since $S$ is lower semicontinuous on $\cS(\cH)$ and $\Tr(P_n \rho P_n) = 1 - q_n(\rho) \to 1$, the unnormalized functional $\eta(A) = \Tr(A) S(A/\Tr A) - \Tr(A)\ln\Tr(A)$ is lower semicontinuous at $\rho$, giving $\liminf_{n \to \infty} \eta(P_n \rho P_n) \ge S(\rho)$. Applying Lemma~\ref{lem:pinching} to $\rho$ with $P_n$ and $P_n^\perp$ yields
 \[
 0 \le \eta(P_n^\perp \rho P_n^\perp) \le S(\rho) + h_2(q_n(\rho)) - \eta(P_n \rho P_n).
 \]
@@ -244,10 +241,10 @@ By compactness of $\cA$, finitely many neighborhoods $U_{\rho_1}, \dots, U_{\rho
 \eta(P_m^\perp \rho P_m^\perp) &\le \eta\bigl((P_m - P_{k_j})\rho(P_m - P_{k_j})\bigr) + \eta(P_m^\perp \rho P_m^\perp) \\
 &\le \eta(P_{k_j}^\perp \rho P_{k_j}^\perp) + q_{k_j}(\rho)\ln 2 < \frac{\varepsilon}{2} + \frac{\varepsilon}{4} < \varepsilon,
 \end{align*}
-using $\eta((P_m - P_{k_j})\rho(P_m - P_{k_j})) \ge 0$ and $h_2(\cdot) \le \ln 2$. Hence $\sup_{\rho \in \cA} \eta(P_m^\perp \rho P_m^\perp) < \varepsilon$ for all $m \ge N$.
+using $\eta((P_m - P_{k_j})\rho(P_m - P_{k_j})) \ge 0$ and $h_2(\cdot) \le \ln 2$. Hence $\sup_{\rho \in \cA} \eta(P_m^\perp \rho P_m^\perp) < \varepsilon$ for all $m \ge N$. (Note that~\eqref{eq:uniform-tail} can also be deduced from Shirokov's generalized Simon convergence theorem~\cite[Corollary~4]{Shirokov2010} applied to $\rho^{1/2} P_n^\perp \rho^{1/2} \le \rho$, which shares the nonzero spectrum of $P_n^\perp \rho P_n^\perp$.)
 \end{proof}
 
-\section{Dyadic Block-Pinching Amplifier and Block-Diagonal Minimax Gibbs State}
+\section{Dyadic Block-Pinching Amplifier and Block-Diagonal Reference State}
 
 Let $\cA \subseteq \cS(\cH)$ be nonempty, closed, and convex, and assume that $S$ is continuous on $\cA$. By Lemma~\ref{lem:compact}, $\cA$ is compact in trace norm. Fix any orthonormal basis $\{|e_i\rangle\}_{i=1}^\infty$ of $\cH$ with $P_n := \sum_{i=1}^n |e_i\rangle\langle e_i|$. By Lemma~\ref{lem:uniform-tail}, we may select a strictly increasing sequence of positive integers $0 = n_0 < n_1 < n_2 < \dots$ such that for every $k \ge 1$,
 \begin{equation}\label{eq:cutoffs}
@@ -260,7 +257,7 @@ Q_k := P_{n_k} - P_{n_{k-1}} \qquad (k \ge 1), \qquad \cH_k := \ran(Q_k), \qquad
 so that $\cH = \bigoplus_{k=1}^\infty \cH_k$ and $\sum_{k=1}^\infty Q_k = I_\cH$ strongly.
 
 \begin{proposition}[Dyadic Block-Pinching Amplifier]\label{prop:amplifier}
-Define the positive linear map $\Psi : \cA \to \cT_+(\cH)$ by
+Define the affine map $\Psi : \cA \to \cT_+(\cH)$ (the restriction to $\cA$ of the positive linear operator $\omega \mapsto \sum_{k=1}^\infty 2^k Q_k \omega Q_k$ on its domain $\{\omega \in \cT(\cH) : \sum_{k=1}^\infty 2^k \|Q_k \omega Q_k\|_1 < +\infty\}$) by
 \begin{equation}\label{eq:Psi-def}
 \Psi(\rho) := \sum_{k=1}^\infty 2^k Q_k \rho Q_k \qquad (\rho \in \cA).
 \end{equation}
@@ -291,7 +288,7 @@ Thus the finite partial sums $\Psi_M(\rho) = \sum_{k=1}^M 2^k Q_k \rho Q_k$ conv
 \[
 2 = \sum_{k=1}^\infty 2 \Tr(Q_k \rho) \le \Tr(\Psi(\rho)) = 2\Tr(Q_1 \rho) + \sum_{k=2}^\infty 2^k \Tr(Q_k \rho) \le 2 + \sum_{k=2}^\infty 2^k \cdot 4^{-(k-1)} = 2 + 2 = 4.
 \]
-The finite-sum versions of both bounds are mechanized as \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}lower} and \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}upper} in Lean~4.
+Natural-number finite-sum counterparts of both bounds ($2\sum_{k=0}^m q_k \le \sum_{k=0}^m 2^{k+1} q_k \le 4D$ under $q_0 \le D$ and $4^k q_k \le D$) are mechanized as \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}lower} and \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}upper} in Lean~4.
 
 \emph{Part (b).} Because each $\Psi_M$ is trace-norm continuous and $\Psi_M \to \Psi$ uniformly on $\cA$, $\Psi$ is trace-norm continuous on the compact set $\cA$. Since $\Tr(\Psi(\rho)) \ge 2 > 0$, the normalization map $\rho \mapsto \Psi(\rho)/\Tr(\Psi(\rho))$ is also trace-norm continuous on $\cA$, so $\widehat{\cB}$ is compact and nonempty. Clearly every $\sigma \in \widehat{\cB}$ is block-diagonal with respect to $\{Q_k\}$.
 
@@ -299,7 +296,7 @@ To verify convexity of $\widehat{\cB}$, let $\sigma_1 = B_1 / t_1$ and $\sigma_2
 \[
 \alpha := \frac{\theta t_2}{\theta t_2 + (1-\theta) t_1} \in [0, 1], \qquad \rho_\alpha := \alpha \rho_1 + (1-\alpha)\rho_2 \in \cA.
 \]
-By linearity of $\Psi$, $B_\alpha := \Psi(\rho_\alpha) = \alpha B_1 + (1-\alpha) B_2$ has trace $\Tr(B_\alpha) = \alpha t_1 + (1-\alpha) t_2 = t_1 t_2 / (\theta t_2 + (1-\theta)t_1)$, and therefore (mechanized as \texttt{projective\_\allowbreak{}convexity\_\allowbreak{}identity} in Lean~4)
+By affinity of $\Psi$ on $\cA$, $B_\alpha := \Psi(\rho_\alpha) = \alpha B_1 + (1-\alpha) B_2$ has trace $\Tr(B_\alpha) = \alpha t_1 + (1-\alpha) t_2 = t_1 t_2 / (\theta t_2 + (1-\theta)t_1)$, and therefore (whose cleared-denominator integer polynomial identity is mechanized as \texttt{projective\_\allowbreak{}convexity\_\allowbreak{}identity} in Lean~4)
 \[
 \frac{B_\alpha}{\Tr(B_\alpha)} = \frac{\theta t_2 B_1 + (1-\theta) t_1 B_2}{t_1 t_2} = \theta \frac{B_1}{t_1} + (1-\theta)\frac{B_2}{t_2} = \theta \sigma_1 + (1-\theta)\sigma_2 \in \widehat{\cB}.
 \]
@@ -327,12 +324,12 @@ Summing over $k \ge 1$ and using $t \in [2, 4]$ yields
 Dividing by $t \ge 2$ gives $S(\sigma) = \widetilde{S}(B)/t \le \ln n_1 + e^{-1} + 1 + 5\ln 2 = S_*(n_1)$.
 \end{proof}
 
-We next obtain a block-diagonal minimax Gibbs reference state $\gamma_* \in \widehat{\cB}$ by a self-contained finite-dimensional hyperplane separation argument.
+We next obtain a block-diagonal Gibbs reference state $\gamma_* \in \widehat{\cB}$ via finite-dimensional hyperplane separation. (A stronger minimax center theorem in full generality is established in~\cite[Theorem~1, p.~24]{Shirokov2006}; the simpler upper bound~\eqref{eq:minimax-bound} proved below suffices for Theorem~\ref{thm:main}.)
 
-\begin{proposition}[Block-Diagonal Minimax Gibbs State]\label{prop:minimax}
+\begin{proposition}[Block-Diagonal Gibbs Reference State]\label{prop:minimax}
 Let $\widehat{\cB} \subseteq \cS(\cH)$ be a nonempty compact convex set of states block-diagonal with respect to finite-dimensional projections $\{Q_k\}_{k=1}^\infty$ ($\sum_{k=1}^\infty Q_k = I_\cH$), and suppose $\sup_{\sigma \in \widehat{\cB}} S(\sigma) \le S_* < +\infty$. Then there exists a block-diagonal state $\gamma_* = \bigoplus_{k=1}^\infty \gamma_{*,k} \in \widehat{\cB}$ such that
 \begin{equation}\label{eq:minimax-bound}
-\sup_{\sigma \in \widehat{\cB}} D(\sigma \| \gamma_*) \le S_* \qquad \text{and} \qquad \supp(\sigma_k) \subseteq \supp(\gamma_{*,k}) \quad (\forall \sigma \in \widehat{\cB}, \; \forall k \ge 1),
+\sup_{\sigma \in \widehat{\cB}} D(\sigma \| \gamma_*) \le S_* \qquad \text{and} \qquad \supp(\sigma_k) \le \supp(\gamma_{*,k}) \quad (\forall \sigma \in \widehat{\cB}, \; \forall k \ge 1),
 \end{equation}
 where $\sigma_k := Q_k \sigma Q_k$. Moreover, setting $R_k := \supp(\gamma_{*,k}) \le Q_k$ and $A_k := -\ln(\gamma_{*,k}|_{\ran(R_k)}) \ge 0$ on $\ran(R_k)$, every $\sigma \in \widehat{\cB}$ satisfies
 \begin{equation}\label{eq:gamma-energy}
@@ -361,7 +358,7 @@ Suppose for contradiction that $u \notin V_\varepsilon$. By the hyperplane separ
 \[
 \sum_{r=1}^m p_r c_\varepsilon < \beta \le \sum_{r=1}^m p_r v_r \qquad (\forall v \in V_\varepsilon).
 \]
-Since $V_\varepsilon + \mathbb{R}_+^m \subseteq V_\varepsilon$, we must have $p_r \ge 0$ for all $r$; scaling $p$ we may assume $\sum_{r=1}^m p_r = 1$. Set $\bar{\sigma}_p := \sum_{r=1}^m p_r \sigma^{(r)} \in K_m$ and $\gamma_\varepsilon := (1-\varepsilon)\bar{\sigma}_p + \varepsilon \bar{\sigma}_0 \in K_{m,\varepsilon}$. For each block $k \ge 1$ and each $r$ with $p_r > 0$, we have $\supp(\sigma_k^{(r)}) \subseteq \supp(\bar{\sigma}_{p,k}) \subseteq \supp(\gamma_{\varepsilon,k})$ and $(1-\varepsilon)\bar{\sigma}_{p,k} \le \gamma_{\varepsilon,k}$. On the finite-dimensional space $\supp(\gamma_{\varepsilon,k})$, operator monotonicity of $\ln$ applied to $(1-\varepsilon)\bar{\sigma}_{p,k} + \delta I \le \gamma_{\varepsilon,k} + \delta I$ and letting $\delta \downarrow 0$ yields
+Since $V_\varepsilon + \mathbb{R}_+^m \subseteq V_\varepsilon$, we must have $p_r \ge 0$ for all $r$; scaling $p$ we may assume $\sum_{r=1}^m p_r = 1$. Set $\bar{\sigma}_p := \sum_{r=1}^m p_r \sigma^{(r)} \in K_m$ and $\gamma_\varepsilon := (1-\varepsilon)\bar{\sigma}_p + \varepsilon \bar{\sigma}_0 \in K_{m,\varepsilon}$. For each block $k \ge 1$ and each $r$ with $p_r > 0$, we have $\supp(\sigma_k^{(r)}) \le \supp(\bar{\sigma}_{p,k}) \le \supp(\gamma_{\varepsilon,k})$ and $(1-\varepsilon)\bar{\sigma}_{p,k} \le \gamma_{\varepsilon,k}$. On the finite-dimensional subspace $\ran(\supp(\gamma_{\varepsilon,k}))$, operator monotonicity of $\ln$ applied to $(1-\varepsilon)\bar{\sigma}_{p,k} + \delta I \le \gamma_{\varepsilon,k} + \delta I$ and letting $\delta \downarrow 0$ yields
 \[
 -\Tr_{\cH_k}(\sigma_k^{(r)} \ln \gamma_{\varepsilon,k}) \le -\Tr_{\cH_k}(\sigma_k^{(r)} \ln \bar{\sigma}_{p,k}) + \Tr(\sigma_k^{(r)}) \ln\frac{1}{1-\varepsilon}.
 \]
@@ -369,15 +366,15 @@ Adding $-\eta(\sigma_k^{(r)}) - \Tr(\sigma_k^{(r)}) + \Tr(\gamma_{\varepsilon,k}
 \[
 D(\sigma^{(r)} \| \gamma_\varepsilon) \le D(\sigma^{(r)} \| \bar{\sigma}_p) + \ln\frac{1}{1-\varepsilon}.
 \]
-Multiplying by $p_r$ and summing over $r = 1, \dots, m$, blockwise finite-dimensional Donald's identity $\sum_{r=1}^m p_r D_k(\sigma_k^{(r)} \| \bar{\sigma}_{p,k}) = \eta(\bar{\sigma}_{p,k}) - \sum_{r=1}^m p_r \eta(\sigma_k^{(r)})$ summed over $k \ge 1$ (both $\sum_k \eta(\bar{\sigma}_{p,k}) = S(\bar{\sigma}_p) \le S_*$ and $\sum_k \eta(\sigma_k^{(r)}) = S(\sigma^{(r)}) \le S_*$ are finite) yields
+Multiplying by $p_r$ and summing over the active indices $I_+ := \{r \in \{1, \dots, m\} : p_r > 0\}$, blockwise finite-dimensional Donald's identity $\sum_{r \in I_+} p_r D_k(\sigma_k^{(r)} \| \bar{\sigma}_{p,k}) = \eta(\bar{\sigma}_{p,k}) - \sum_{r \in I_+} p_r \eta(\sigma_k^{(r)})$ summed over $k \ge 1$ (both $\sum_k \eta(\bar{\sigma}_{p,k}) = S(\bar{\sigma}_p) \le S_*$ and $\sum_k \eta(\sigma_k^{(r)}) = S(\sigma^{(r)}) \le S_*$ are finite) yields
 \[
-\sum_{r=1}^m p_r D(\sigma^{(r)} \| \gamma_\varepsilon) \le S(\bar{\sigma}_p) - \sum_{r=1}^m p_r S(\sigma^{(r)}) + \ln\frac{1}{1-\varepsilon} \le S_* + \ln\frac{1}{1-\varepsilon} = c_\varepsilon,
+\sum_{r=1}^m p_r D(\sigma^{(r)} \| \gamma_\varepsilon) = \sum_{r \in I_+} p_r D(\sigma^{(r)} \| \gamma_\varepsilon) \le S(\bar{\sigma}_p) - \sum_{r \in I_+} p_r S(\sigma^{(r)}) + \ln\frac{1}{1-\varepsilon} \le c_\varepsilon,
 \]
 contradicting $c_\varepsilon < \beta \le \sum_{r=1}^m p_r D(\sigma^{(r)} \| \gamma_\varepsilon)$. Hence $u \in V_\varepsilon$.
 
 Thus for every $n \ge 2$ there exists $\gamma^{(n)} \in K_{m, 1/n} \subseteq K_m$ such that $D(\sigma^{(r)} \| \gamma^{(n)}) \le S_* + \ln\frac{n}{n-1}$ for all $1 \le r \le m$. Passing to a convergent subsequence in the compact set $K_m$ and using lower semicontinuity of $D(\sigma^{(r)} \| \cdot)$, the limit $\gamma \in K_m$ satisfies $D(\sigma^{(r)} \| \gamma) \le S_*$ for all $r = 1, \dots, m$, so $\gamma \in \bigcap_{r=1}^m C_{\sigma^{(r)}}$.
 
-By compactness of $\widehat{\cB}$, there exists $\gamma_* \in \bigcap_{\sigma \in \widehat{\cB}} C_\sigma \subseteq \widehat{\cB}$. Because $D(\sigma \| \gamma_*) \le S_* < +\infty$, every term $D_k(\sigma_k \| \gamma_{*,k})$ is finite, which implies $\supp(\sigma_k) \subseteq \supp(\gamma_{*,k}) = \ran(R_k)$ for all $k \ge 1$. Since all eigenvalues of $\gamma_{*,k}|_{\ran(R_k)}$ lie in $(0, 1]$, $A_k := -\ln(\gamma_{*,k}|_{\ran(R_k)}) \ge 0$ is a finite-dimensional positive operator on $\ran(R_k)$, and summing the finite-dimensional identity $\Tr_{\ran(R_k)}(A_k \sigma_k) = D_k(\sigma_k \| \gamma_{*,k}) + \eta(\sigma_k) + \Tr(\sigma_k) - \Tr(\gamma_{*,k})$ over $k \ge 1$ yields~\eqref{eq:gamma-energy}.
+By compactness of $\widehat{\cB}$, there exists $\gamma_* \in \bigcap_{\sigma \in \widehat{\cB}} C_\sigma \subseteq \widehat{\cB}$. Because $D(\sigma \| \gamma_*) \le S_* < +\infty$, every term $D_k(\sigma_k \| \gamma_{*,k})$ is finite, which implies $\supp(\sigma_k) \le \supp(\gamma_{*,k}) = \ran(R_k)$ for all $k \ge 1$. Since all eigenvalues of $\gamma_{*,k}|_{\ran(R_k)}$ lie in $(0, 1]$, $A_k := -\ln(\gamma_{*,k}|_{\ran(R_k)}) \ge 0$ is a finite-dimensional positive operator on $\ran(R_k)$, and summing the finite-dimensional identity $\Tr_{\ran(R_k)}(A_k \sigma_k) = D_k(\sigma_k \| \gamma_{*,k}) + \eta(\sigma_k) + \Tr(\sigma_k) - \Tr(\gamma_{*,k})$ over $k \ge 1$ yields~\eqref{eq:gamma-energy}.
 \end{proof}
 
 \section{Construction of the Hamiltonian, Sublinear Mollification, and Proof of Theorem~1}
@@ -398,7 +395,7 @@ Because $g(H) = 0$, we have $\sum_{j=1}^\infty e^{-h_j / m^2} < +\infty$ for eve
 \begin{equation}\label{eq:Jm-def}
 \sum_{j = J_m}^\infty e^{-h_j / m^2} \le 2^{-m}.
 \end{equation}
-Define $h'_j := h_j / m$ for $J_m \le j < J_{m+1}$ ($m \ge 1$), and $H' := \sum_{j=1}^\infty h'_j |f_j\rangle\langle f_j|$.
+Define $h'_j := h_j / m$ for $J_m \le j < J_{m+1}$ ($m \ge 1$), and define $H' := \sum_{j=1}^\infty h'_j |f_j\rangle\langle f_j|$ as a positive self-adjoint operator on its maximal domain $\mathcal{D}(H') := \{x \in \cH : \sum_{j=1}^\infty (h'_j)^2 |\langle f_j | x \rangle|^2 < +\infty\}$. (Compare the eigenvalue-rescaling construction in~\cite[Proposition~4, pp.~18 to~19]{Shirokov2006}; using $m^2$ thresholds in~\eqref{eq:Jm-def} preserves the property $g(H') = 0$.)
 
 \emph{Part (a).} Clearly $0 \le h'_j \le h_j$. Fix any $\lambda > 0$ and let $M := \max(2, \lceil 1/\lambda \rceil)$. For every $m \ge M$ and every $j \in [J_m, J_{m+1})$, we have $\lambda m \ge 1$, so $\lambda h'_j = (\lambda m / m^2) h_j \ge h_j / m^2$ (mechanized as \texttt{mollification\_\allowbreak{}exponent\_\allowbreak{}dominance} in Lean~4), whence $e^{-\lambda h'_j} \le e^{-h_j / m^2}$. Summing over $j \ge 1$ gives
 \[
@@ -424,11 +421,12 @@ The finite-dimensional case was settled at the start of Section~2; assume $\dim 
 
 \emph{$(1) \Rightarrow (2)$ with explicit bounds~\eqref{eq:explicit-bounds} and~\eqref{eq:partition-bound}.} Assume $S$ is continuous on the nonempty closed convex set $\cA \subseteq \cS(\cH)$. By Lemma~\ref{lem:compact}, $\cA$ is compact. Fix any orthonormal basis $\{|e_i\rangle\}_{i=1}^\infty$, choose cutoffs $0 = n_0 < n_1 < n_2 < \dots$ satisfying~\eqref{eq:cutoffs} via Lemma~\ref{lem:uniform-tail}, and form the dyadic block-pinching amplifier $\Psi$ and compact convex block-diagonal image $\widehat{\cB}$ of Proposition~\ref{prop:amplifier}, with $\sup_{\sigma \in \widehat{\cB}} S(\sigma) \le S_*(n_1)$. Apply Proposition~\ref{prop:minimax} to $\widehat{\cB}$ to obtain $\gamma_* = \bigoplus_{k=1}^\infty \gamma_{*,k} \in \widehat{\cB}$, support projections $R_k := \supp(\gamma_{*,k}) \le Q_k$, kernel projections $S_k := Q_k - R_k$, and finite-dimensional positive operators $A_k := -\ln(\gamma_{*,k}|_{\ran(R_k)}) \ge 0$ on $\ran(R_k)$ (with $A_k = 0$ if $R_k = 0$).
 
-Set $b_k := k \ln(n_k + 2) + k^2$ for $k \ge 1$, and define the positive self-adjoint block-diagonal operator
+Set $b_k := k \ln(n_k + 2) + k^2$ for $k \ge 1$, write $H_k := 2^k A_k \oplus b_k S_k$ on $\cH_k$, and define the positive self-adjoint block-diagonal operator
 \begin{equation}\label{eq:H-def}
-H := \bigoplus_{k=1}^\infty \bigl(2^k A_k \oplus b_k S_k\bigr).
+H := \bigoplus_{k=1}^\infty H_k = \bigoplus_{k=1}^\infty \bigl(2^k A_k \oplus b_k S_k\bigr)
 \end{equation}
-For every $\rho \in \cA$, set $t(\rho) := \Tr(\Psi(\rho)) \in [2, 4]$ and $\sigma(\rho) := \Psi(\rho)/t(\rho) \in \widehat{\cB}$. By Proposition~\ref{prop:minimax}, $\supp(Q_k \rho Q_k) = \supp(\sigma(\rho)_k) \subseteq \ran(R_k)$, so $S_k \rho S_k = 0$ for all $k \ge 1$. Consequently,~\eqref{eq:gamma-energy} yields
+on its maximal domain $\mathcal{D}(H) := \{x = \bigoplus_{k=1}^\infty x_k \in \cH : \sum_{k=1}^\infty \|H_k x_k\|^2 < +\infty\}$.
+For every $\rho \in \cA$, set $t(\rho) := \Tr(\Psi(\rho)) \in [2, 4]$ and $\sigma(\rho) := \Psi(\rho)/t(\rho) \in \widehat{\cB}$. By Proposition~\ref{prop:minimax}, $\supp(Q_k \rho Q_k) = \supp(\sigma(\rho)_k) \le R_k$, so $S_k \rho S_k = 0$ for all $k \ge 1$. Consequently,~\eqref{eq:gamma-energy} yields
 \begin{align*}
 \Tr(H\rho) &= \sum_{k=1}^\infty 2^k \Tr_{\ran(R_k)}(A_k R_k \rho R_k) = \sum_{k=1}^\infty \Tr_{\ran(R_k)}\bigl(A_k (Q_k \Psi(\rho) Q_k)\bigr) \\
 &= t(\rho) \sum_{k=1}^\infty \Tr_{\ran(R_k)}(A_k \sigma(\rho)_k) \le 4 \cdot 2 S_*(n_1) = 8 S_*(n_1),
@@ -449,17 +447,17 @@ For the kernel sector $S_k$, the initial sum $\sum_{k=1}^{K_1 - 1} \rank(S_k) e^
 \]
 Summing over $k \ge K_1 \ge 1$ yields $\sum_{k=K_1}^\infty e^{-\lambda k} \le \sum_{k=1}^\infty e^{-\lambda k} = \frac{e^{-\lambda}}{1 - e^{-\lambda}}$. Combining the four bounds proves~\eqref{eq:partition-bound} and $g(H) = 0$. Clearly $H$ is block-diagonal with respect to $\{Q_k\}$.
 
-\emph{$(2) \Rightarrow (1)$ (self-contained converse).} Suppose $\cA \subseteq \cK_{H,h}$ with $g(H) = 0$. Then $H = \sum_{j=1}^\infty h_j |f_j\rangle\langle f_j|$ with $0 \le h_1 \le h_2 \le \dots \to +\infty$. Let $\widetilde{P}_n := \sum_{j=1}^n |f_j\rangle\langle f_j|$ and $\widetilde{P}_n^\perp := I_\cH - \widetilde{P}_n$. For every $\rho \in \cK_{H,h}$, Markov's inequality gives $\Tr(\widetilde{P}_n^\perp \rho) \le h / h_{n+1} \to 0$ uniformly on $\cK_{H,h}$. Moreover, for any $\lambda > 0$, apply Klein's scalar inequality $x(\ln x - \ln y) - (x - y) \ge 0$ on $\ran(\widetilde{P}_n^\perp)$ to $A := \widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp$ and $B := \widetilde{P}_n^\perp e^{-\lambda H} \widetilde{P}_n^\perp = \sum_{j > n} e^{-\lambda h_j} |f_j\rangle\langle f_j|$ (summing over a complete orthonormal eigenbasis of $A$ in $\ran(\widetilde{P}_n^\perp)$ and $\{|f_j\rangle\}_{j > n}$ by Tonelli's theorem):
+\emph{$(2) \Rightarrow (1)$ (direct converse).} Suppose $\cA \subseteq \cK_{H,h}$ with $g(H) = 0$ and $h > 0$. Then $H = \sum_{j=1}^\infty h_j |f_j\rangle\langle f_j|$ with $0 \le h_1 \le h_2 \le \dots \to +\infty$. Choose $n_0 \ge 0$ such that $h_{n+1} > 0$ for every $n \ge n_0$ (including any finite-dimensional zero eigenspace in $\widetilde{P}_{n_0}$), where $\widetilde{P}_n := \sum_{j=1}^n |f_j\rangle\langle f_j|$ and $\widetilde{P}_n^\perp := I_\cH - \widetilde{P}_n$. For every $\rho \in \cK_{H,h}$ and every $n \ge n_0$, Markov's inequality gives $\Tr(\widetilde{P}_n^\perp \rho) \le h / h_{n+1} \to 0$ uniformly on $\cK_{H,h}$. Moreover, for any $\lambda > 0$, apply Klein's scalar inequality in explicitly nonnegative form $-x\ln x + x \le -x\ln y + y$ ($x \in [0,1]$, $y \in (0,1]$) to the spectral overlaps of $A := \widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp$ and $B := \widetilde{P}_n^\perp e^{-\lambda H} \widetilde{P}_n^\perp = \sum_{j > n} e^{-\lambda h_j} |f_j\rangle\langle f_j|$ on $\ran(\widetilde{P}_n^\perp)$ (summing over a complete orthonormal eigenbasis of $A$ in $\ran(\widetilde{P}_n^\perp)$ and $\{|f_j\rangle\}_{j > n}$ by Tonelli's theorem):
 \[
-\eta(\widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp) \le \sum_{j > n} \langle f_j | \rho | f_j \rangle (\lambda h_j) - \Tr(A) + \Tr(B) \le \lambda h + \sum_{j > n} e^{-\lambda h_j}.
+\eta(\widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp) + \Tr(A) \le \sum_{j > n} \langle f_j | \rho | f_j \rangle (\lambda h_j) + \Tr(B) \le \lambda h + \sum_{j > n} e^{-\lambda h_j}.
 \]
-Given $\varepsilon > 0$, set $\lambda := \varepsilon/(2h) > 0$; since $g(H) = 0$, $\sum_{j=1}^\infty e^{-\lambda h_j} < +\infty$, so choosing $n$ large enough gives $\sum_{j > n} e^{-\lambda h_j} < \varepsilon/2$, and therefore $\sup_{\rho \in \cK_{H,h}} \eta(\widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp) < \varepsilon$. By Lemma~\ref{lem:pinching},
+In particular, $\eta(\widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp)$ is finite and bounded by $\lambda h + \sum_{j > n} e^{-\lambda h_j}$. Given $\varepsilon > 0$, set $\lambda := \varepsilon/(2h) > 0$; since $g(H) = 0$, $\sum_{j=1}^\infty e^{-\lambda h_j} < +\infty$, so choosing $n \ge n_0$ large enough gives $\sum_{j > n} e^{-\lambda h_j} < \varepsilon/2$, and hence $\sup_{\rho \in \cK_{H,h}} \eta(\widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp) < \varepsilon$. By Lemma~\ref{lem:pinching}, $S(\rho)$ is finite on $\cK_{H,h}$ and
 \[
 \bigl|S(\rho) - \eta(\widetilde{P}_n \rho \widetilde{P}_n)\bigr| \le \eta(\widetilde{P}_n^\perp \rho \widetilde{P}_n^\perp) + h_2(\Tr(\widetilde{P}_n^\perp \rho)) \xrightarrow{n \to \infty} 0
 \]
-uniformly on $\cK_{H,h}$. Since each $\rho \mapsto \eta(\widetilde{P}_n \rho \widetilde{P}_n)$ is continuous on $\cS(\cH)$, $S$ is continuous on $\cK_{H,h}$, hence on $\cA$.
+uniformly on $\cK_{H,h}$. Since each $\rho \mapsto \eta(\widetilde{P}_n \rho \widetilde{P}_n)$ is continuous on $\cS(\cH)$, $S$ is finite and continuous on $\cK_{H,h}$, hence on $\cA$.
 
-\emph{$(2) \Rightarrow (3) \Rightarrow (4) \Rightarrow (1)$.} If (2) holds, then $(2) \Rightarrow (1)$ shows $S$ is continuous on $\cA$, and Proposition~\ref{prop:mollify} produces $H'$ with $g(H') = 0$ and continuous bounded $\Tr(H'\rho)$ (giving (3)) and $\sigma = e^{-H'}/Z$ with $S(\sigma) < +\infty$ and continuous bounded $D(\rho\|\sigma)$ (giving (4)), all diagonal in the block-local eigenbasis $\{|f_j\rangle\}$ of $H$. Trivially $(4) \Rightarrow (1)$ by definition of (4).
+\emph{$(2) \Rightarrow (3) \Rightarrow (4) \Rightarrow (1)$.} If (2) holds, Proposition~\ref{prop:mollify}(a,b) yields $H'$ with $g(H') = 0$ and continuous bounded $\rho \mapsto \Tr(H'\rho)$ on $\cA$ (giving (3)), diagonal in the block-local eigenbasis $\{|f_j\rangle\}$ of $H$. If (3) holds, setting $h' := 1 + \sup_{\rho \in \cA} \Tr(H'\rho) > 0$ gives $\cA \subseteq \cK_{H', h'}$ (so (2) holds for $H', h'$), whence $(2) \Rightarrow (1)$ shows $S$ is finite and continuous on $\cA$, and Proposition~\ref{prop:mollify}(c) produces the full-rank finite-entropy Gibbs state $\sigma = e^{-H'}/Z$ with continuous bounded $D(\rho\|\sigma)$ on $\cA$ (giving (4)). Finally, $(4) \Rightarrow (1)$ holds directly by the statement of (4).
 
 \emph{$(2) \Rightarrow (5) \Rightarrow (1)$.} If (2) holds with $H = \sum_{j=1}^\infty h_j |f_j\rangle\langle f_j|$ and $g(H) = 0$, let $\Pi(\rho) := \sum_{j=1}^\infty \langle f_j | \rho | f_j \rangle |f_j\rangle\langle f_j|$ be the diagonal pinching in $\{|f_j\rangle\}$. Then $\Tr(H \Pi(\rho)) = \Tr(H\rho) \le h$ for every $\rho \in \cA$, so $\Pi(\cA) \subseteq \cK_{H,h}$. Since $\Pi : \cS(\cH) \to \cS(\cH)$ is trace-norm continuous and $S$ is continuous on $\cK_{H,h}$ by $(2) \Rightarrow (1)$, the diagonal Shannon entropy $\rho \mapsto S(\Pi(\rho))$ is continuous on $\cA$, proving (5) with the block-local eigenbasis $\{|f_j\rangle\}$.
 
@@ -474,11 +472,11 @@ Since also $\sup_{\rho \in \cA} \Tr(\widetilde{P}_n^\perp \rho) \to 0$ by compac
 Because $\Phi : \cT(\cK) \to \cT(\cH)$ is bounded and linear and $\cC \subseteq \cS(\cK)$ is nonempty, compact, and convex, its image $\cA := \Phi(\cC) \subseteq \cS(\cH)$ is nonempty, compact (hence closed), and convex. If $\rho \mapsto S(\Phi(\rho))$ is continuous on $\cC$, then $S$ is continuous on $\cA$: for any convergent sequence $\omega_n = \Phi(\rho_n) \to \omega$ in $\cA$, every subsequence of $\{\rho_n\}$ has a further subsequence $\rho_{n_k} \to \rho_* \in \cC$ by compactness, whence $\Phi(\rho_*) = \omega$ and $S(\omega_{n_k}) = S(\Phi(\rho_{n_k})) \to S(\Phi(\rho_*)) = S(\omega)$. Applying $(1) \Leftrightarrow (3)$ of Theorem~\ref{thm:main} to $\cA = \Phi(\cC)$ yields the equivalence immediately.
 \end{proof}
 
-\section{Essentiality of Basis Rotation and Sharpness of Hypotheses}
+\section{Necessity of Basis Change, Structural Hypotheses, and Pinching Constant}
 
-In this section we demonstrate by explicit, exactly analyzable witnesses that every structural feature and hypothesis of Theorem~\ref{thm:main} is sharp.
+In this section we exhibit explicit witnesses showing that keeping an arbitrary prescribed basis fixed can fail, that the main structural hypotheses of Theorem~\ref{thm:main} are necessary, and that the binary-entropy coefficient $1$ in Lemma~\ref{lem:pinching} is sharp.
 
-\begin{proposition}[Dyadic-Shell Pure-State Witness: Essentiality of Block-Local Rotation]\label{prop:witness}
+\begin{proposition}[Dyadic-Shell Pure-State Witness: Necessity of Changing a Prescribed Basis]\label{prop:witness}
 Fix an orthonormal basis $\{|e_i\rangle\}_{i=1}^\infty$ of $\cH$, partitioned into consecutive shells of cardinalities $L_m := 2^{2^m}$ ($m \ge 1$) labeled $\{|e_{m,r}\rangle : 1 \le r \le L_m\}$. Define the unit vector
 \begin{equation}\label{eq:witness-psi}
 |\psi\rangle := \sum_{m=1}^\infty \sqrt{\frac{w_m}{L_m}} \sum_{r=1}^{L_m} |e_{m,r}\rangle, \qquad w_m := \frac{1}{m(m+1)},
@@ -516,57 +514,64 @@ S_{\mathrm{diag}}(\{q_k\}) = \sum_{k=1}^\infty \frac{15}{16^k}(4k\ln 2 - \ln 15)
 \[
 \Tr(H|\psi\rangle\langle\psi|) = \sum_{k=1}^\infty \frac{15}{16^k} \cdot 2^k (3k\ln 2 - \ln 7) = \frac{15}{7}\!\left(3\ln 2 \cdot \frac{8}{7} - \ln 7\right) = \frac{360}{49}\ln 2 - \frac{15}{7}\ln 7.
 \]
-The decimal enclosures~\eqref{eq:witness-hrot} and~\eqref{eq:witness-energy} are certified by exact rational interval arithmetic in \texttt{verify\_\allowbreak{}zero\_\allowbreak{}float.py}.
+The decimal enclosures~\eqref{eq:witness-hrot} and~\eqref{eq:witness-energy} are certified by exact rational interval arithmetic in \texttt{verify\_\allowbreak{}zero\_\allowbreak{}float.py}. Note that this witness shows leaving a prescribed basis unchanged can fail even for a singleton pure state; our block-local rotation provides one sufficient mechanism to align the basis.
 \end{proof}
 
-\begin{proposition}[Sharpness of Every Hypothesis and Constant]\label{prop:sharp}
-Each assumption in Theorem~\ref{thm:main} and Lemma~\ref{lem:pinching} is essential:
+\begin{proposition}[Necessity of Structural Hypotheses and Pinching Sharpness]\label{prop:sharp}
+The following obstructions demonstrate the necessity of the structural hypotheses in Theorem~\ref{thm:main} and sharpness of the binary-entropy coefficient in Lemma~\ref{lem:pinching}:
 \begin{enumerate}
-\item[\textup{(a)}] \emph{Convexity is essential:} Let $\{|n\rangle\}_{n=1}^\infty$ be an orthonormal basis, $\lambda_n := 1/\ln(n+2)$ ($n \ge 2$), and $\cA_{\mathrm{nc}} := \{(1-\lambda_n)|1\rangle\langle 1| + \lambda_n |n\rangle\langle n| : n \ge 2\} \cup \{|1\rangle\langle 1|\}$. Then $\cA_{\mathrm{nc}}$ is compact (hence closed) and $S(\rho_n) = h_2(\lambda_n) \to 0 = S(|1\rangle\langle 1|)$ is continuous on $\cA_{\mathrm{nc}}$. Yet for \emph{any} positive self-adjoint operator $H$ (not necessarily diagonal) and $h > 0$ with $\cA_{\mathrm{nc}} \subseteq \cK_{H,h}$, one has $g(H) \ge 1/h > 0$.
-\item[\textup{(b)}] \emph{Closedness is essential:} On any non-closed convex set $\cA_0 \subseteq \cS(\cH)$ for which $S$ is continuous on $\cA_0$ but discontinuous on $\overline{\cA_0}$ \textup{(}cf.~\cite[Remark~5]{Shirokov2010} and~\cite[Section~1]{Shirokov2012}\textup{)}, no positive self-adjoint $H$ with $g(H)=0$ can satisfy $\cA_0 \subseteq \cK_{H,h}$, since $\cK_{H,h}$ is closed and $S$ is continuous on $\cK_{H,h}$.
-\item[\textup{(c)}] \emph{$g(H) = 0$ cannot be relaxed to $g(H) > 0$:} For $H_0 := \sum_{n=1}^\infty (\ln n)|n\rangle\langle n|$ (which satisfies $\Tr(e^{-\lambda H_0}) = \sum_{n=1}^\infty n^{-\lambda}$, so $g(H_0) = 1$) and any $h > 0$, the states $\rho_N := (1 - \varepsilon_N)|1\rangle\langle 1| + \varepsilon_N N^{-1}\sum_{j=2}^{N+1} |j\rangle\langle j|$ with $\varepsilon_N := h/\ln(N+1) \to 0$ (for $N \ge e^h$) satisfy $\Tr(H_0\rho_N) \le \varepsilon_N \ln(N+1) = h$ and converge in trace norm to $|1\rangle\langle 1|$, yet $S(\rho_N) \ge \varepsilon_N \ln N \to h > 0 = S(|1\rangle\langle 1|)$.
-\item[\textup{(d)}] \emph{Continuity of $D(\cdot \| \sigma)$ alone does not imply continuity of $S$:} In Theorem~\ref{thm:main}\textup{(4)}, retaining continuity of $S$ is necessary: on a closed convex singleton $\{\sigma_0\}$ with $S(\sigma_0) = +\infty$, $D(\cdot \| \sigma_0) \equiv 0$ is continuous and bounded yet $S$ is infinite; and even when $S(\sigma) < +\infty$ (taking $\sigma = \sum_{j=1}^\infty \sigma_j |j\rangle\langle j|$ with $\sigma_j = c / (j (\ln(j+2))^3)$), the sequence $\rho_N := (1 - \varepsilon_N)|1\rangle\langle 1| + \varepsilon_N \tau_N$ with $\tau_N := N^{-1}\sum_{j=N+1}^{2N} |j\rangle\langle j|$ and $\varepsilon_N := 1/\ln N$ converges in trace norm to $|1\rangle\langle 1|$ with $D(\rho_N \| \sigma) \to D(|1\rangle\langle 1| \| \sigma)$ while $S(\rho_N) \to 1 \ne 0 = S(|1\rangle\langle 1|)$.
-\item[\textup{(e)}] \emph{Sharpness of the pinching constant $1$ in Lemma~\ref{lem:pinching}:} For every $q \in (0, 1)$, the pure coherent state $|\phi_q\rangle = \sqrt{1-q}|0\rangle + \sqrt{q}|1\rangle$ with $P = |0\rangle\langle 0|$, $Q = |1\rangle\langle 1|$ attains exact equality $\eta(P\rho P) + \eta(Q\rho Q) - S(\rho) = h_2(q)$. By contrast, the mixed state $\rho = \frac{1}{2}|\phi_{1/5}\rangle\langle\phi_{1/5}| + \frac{1}{4}I_2$ has $q = 7/20$ and strict interior gap $h_2(7/20) - h_2(1/4) \in [0.0851114944, 0.0851114945] < h_2(7/20) \in [0.6474466390, 0.6474466391]$.
+\item[\textup{(a)}] \emph{Convexity is necessary:} Let $\{|n\rangle\}_{n=1}^\infty$ be an orthonormal basis, $\lambda_n := 1/\ln(n+2)$ ($n \ge 2$), and $\cA_{\mathrm{nc}} := \{(1-\lambda_n)|1\rangle\langle 1| + \lambda_n |n\rangle\langle n| : n \ge 2\} \cup \{|1\rangle\langle 1|\}$. Then $\cA_{\mathrm{nc}}$ is compact (hence closed) and $S(\rho_n) = h_2(\lambda_n) \to 0 = S(|1\rangle\langle 1|)$ is finite and continuous on $\cA_{\mathrm{nc}}$. Yet for \emph{any} positive self-adjoint operator $H$ (not necessarily diagonal) and $h > 0$ with $\cA_{\mathrm{nc}} \subseteq \cK_{H,h}$, one has $g(H) \ge 1/h > 0$.
+\item[\textup{(b)}] \emph{Closedness is necessary:} Importing the non-closed convex set $\cA_0 \subseteq \cS(\cH)$ of Shirokov~\cite[Remark~5]{Shirokov2010} (cited in~\cite[Section~1]{Shirokov2012}) on which $S$ is finite and continuous while discontinuous on $\overline{\cA_0}$, no positive self-adjoint $H$ with $g(H)=0$ can satisfy $\cA_0 \subseteq \cK_{H,h}$, since $\cK_{H,h}$ is closed and $S$ is continuous on $\cK_{H,h}$.
+\item[\textup{(c)}] \emph{$g(H) = 0$ cannot be relaxed to $g(H) > 0$:} For $H_0 := \sum_{n=1}^\infty (\ln n)|n\rangle\langle n|$ (which satisfies $\Tr(e^{-\lambda H_0}) = \sum_{n=1}^\infty n^{-\lambda}$, so $g(H_0) = 1$) and any $h > 0$, the states $\rho_N := (1 - \varepsilon_N)|1\rangle\langle 1| + \varepsilon_N N^{-1}\sum_{j=2}^{N+1} |j\rangle\langle j|$ with $\varepsilon_N := h/\ln(N+1) \to 0$ (for $N \ge \lceil e^h \rceil$) satisfy $\Tr(H_0\rho_N) \le \varepsilon_N \ln(N+1) = h$ and converge in trace norm to $|1\rangle\langle 1|$, yet $S(\rho_N) \ge \varepsilon_N \ln N \to h > 0 = S(|1\rangle\langle 1|)$.
+\item[\textup{(d)}] \emph{Continuity of $D(\cdot \| \sigma)$ alone does not imply continuity of $S$ on a closed convex set:} Let $\sigma := \sum_{j=1}^\infty \sigma_j |j\rangle\langle j|$ with $\sigma_j := c / (j (\ln(j+2))^3)$ ($c > 0$ normalizing $\sum_{j=1}^\infty \sigma_j = 1$), so $\sigma$ is a faithful state with $S(\sigma) < +\infty$. For every integer $N \ge 3$, set $\varepsilon_N := 1/\ln N \in (0, 1)$, $\tau_N := N^{-1}\sum_{j=N+1}^{2N} |j\rangle\langle j|$, and $\rho_N := (1 - \varepsilon_N)|1\rangle\langle 1| + \varepsilon_N \tau_N \in \cS(\cH)$, and define the compact convex set $\cA_d := \overline{\conv}(F)$ where $F := \{\rho_N : N \ge 3\} \cup \{|1\rangle\langle 1|\}$. Then $\rho \mapsto D(\rho \| \sigma)$ is finite, continuous, and bounded on the closed convex set $\cA_d$, whereas $S$ is discontinuous on $\cA_d$ \textup{(}since $\rho_N \to |1\rangle\langle 1|$ with $S(\rho_N) \to 1 \ne 0 = S(|1\rangle\langle 1|)$\textup{)}.
+\item[\textup{(e)}] \emph{Sharpness of the pinching coefficient $1$ in Lemma~\ref{lem:pinching}:} For every $q \in (0, 1)$, the pure coherent state $|\phi_q\rangle = \sqrt{1-q}|0\rangle + \sqrt{q}|1\rangle$ with $P = |0\rangle\langle 0|$, $Q = |1\rangle\langle 1|$ attains exact equality $\eta(P\rho P) + \eta(Q\rho Q) - S(\rho) = h_2(q)$. By contrast, the mixed state $\rho = \frac{1}{2}|\phi_{1/5}\rangle\langle\phi_{1/5}| + \frac{1}{4}I_2$ has $q = 7/20$ and strict interior gap $h_2(7/20) - h_2(1/4) \in [0.0851114944, 0.0851114945] < h_2(7/20) \in [0.6474466390, 0.6474466391]$.
 \end{enumerate}
+\textup{(}By contrast, the sufficient upper constants $4$ in~\eqref{eq:trace-bounds} and $8$ in~\eqref{eq:explicit-bounds} are not sharp: summation by parts on $T_k = \Tr(P_{n_k}^\perp \rho)$ immediately improves $\Tr(\Psi(\rho)) = 2 + \sum_{k \ge 1} 2^k T_k \le 3$ and hence replaces $8$ by $6$. Likewise, the hypothesis $\Tr(A) \le 1$ in Lemma~\ref{lem:pinching} serves only to ensure $\eta(A) \ge 0$; scaling extends~\eqref{eq:pinching} to every nonzero $A \in \cT_+(\cH)$.\textup{)}
 \end{proposition}
 
 \begin{proof}
-We verify Part~(a) in full generality without assuming $H$ is diagonal in $\{|n\rangle\}$. If $\cA_{\mathrm{nc}} \subseteq \cK_{H,h}$, then for every $n \ge 2$, $\lambda_n \langle n | H | n \rangle \le \Tr(H\rho_n) \le h$, so $|n\rangle \in \mathcal{D}(H^{1/2})$ and $\langle n | H | n \rangle \le h \ln(n+2)$. Applying Jensen's inequality (Peierls and Bogoliubov) to the convex function $t \mapsto e^{-\lambda t}$ with respect to the spectral probability measure $d\langle n | E_H(t) | n \rangle$ gives, for any $\lambda > 0$,
+We verify Part~(a) in full generality without assuming $H$ is diagonal in $\{|n\rangle\}$. If $\cA_{\mathrm{nc}} \subseteq \cK_{H,h}$, then for every $n \ge 2$, $\lambda_n \langle n | H | n \rangle \le \Tr(H\rho_n) \le h$, so $|n\rangle \in \mathcal{D}(H^{1/2})$ and $\langle n | H | n \rangle \le h \ln(n+2)$. Applying Jensen's inequality (Peierls-Bogoliubov) to the convex function $t \mapsto e^{-\lambda t}$ with respect to the spectral probability measure $d\langle n | E_H(t) | n \rangle$ gives, for any $\lambda > 0$,
 \[
 \langle n | e^{-\lambda H} | n \rangle = \int_{[0,\infty)} e^{-\lambda t} \, d\langle n | E_H(t) | n \rangle \ge e^{-\lambda \langle n | H | n \rangle} \ge (n + 2)^{-\lambda h}.
 \]
 Setting $\lambda = 1/h$ yields $\Tr(e^{-(1/h)H}) \ge \sum_{n=2}^\infty (n+2)^{-1} = +\infty$, whence $g(H) \ge 1/h > 0$.
 
-Parts~(b) and~(e) follow directly from closedness of $\cK_{H,h}$ and elementary eigenvalue evaluation. For Part~(c), $\langle 1|H_0|1\rangle = \ln 1 = 0$, so for every $N \ge \lceil e^h \rceil$ we have $\varepsilon_N \in (0, 1]$ and $\Tr(H_0 \rho_N) = \varepsilon_N N^{-1}\sum_{j=2}^{N+1}\ln j \le \varepsilon_N \ln(N+1) = h$, while $S(\rho_N) = h_2(\varepsilon_N) + \varepsilon_N \ln N \to h > 0$. For Part~(d), direct computation gives $\Tr(\tau_N (-\ln \sigma)) - S(\tau_N) = \frac{1}{N}\sum_{j=N+1}^{2N} (\ln j + 3\ln\ln(j+2) - \ln c) - \ln N = 3\ln\ln N + O(1)$, so $D(\rho_N \| \sigma) = (1-\varepsilon_N)\ln(1/\sigma_1) - h_2(\varepsilon_N) + \varepsilon_N(3\ln\ln N + O(1)) \to \ln(1/\sigma_1) = D(|1\rangle\langle 1|\|\sigma)$ while $S(\rho_N) = h_2(\varepsilon_N) + \varepsilon_N \ln N \to 1$. (Note that $\cA_d := \overline{\conv}\{\rho_N : N \ge 2\}$ fails continuity of $S$, whereas on the non-convex compact sequence $\{\rho_N\} \cup \{|1\rangle\langle 1|\}$ the functional $D(\cdot \| \sigma)$ is continuous and bounded yet $S$ is discontinuous; similarly, on a closed convex singleton $\{\sigma_0\}$ with $S(\sigma_0) = +\infty$, $D(\cdot \| \sigma_0) \equiv 0$ is continuous and bounded while $S$ is not even finite.)
+Parts~(b) and~(e) follow directly from lower semicontinuity of $\Tr(H\cdot)$ (which makes $\cK_{H,h}$ closed) and elementary eigenvalue evaluation. For Part~(c), $\langle 1|H_0|1\rangle = \ln 1 = 0$, so for every $N \ge \lceil e^h \rceil$ we have $\varepsilon_N \in (0, 1]$ and $\Tr(H_0 \rho_N) = \varepsilon_N N^{-1}\sum_{j=2}^{N+1}\ln j \le \varepsilon_N \ln(N+1) = h$, while $S(\rho_N) = h_2(\varepsilon_N) + \varepsilon_N \ln N \to h > 0$.
+
+For Part~(d), $\sigma$ is faithful and has finite entropy because $\sigma_j(-\ln \sigma_j) = O(j^{-1}(\ln(j+2))^{-2})$ is summable. For every $N \ge 3$, $\varepsilon_N = 1/\ln N \in (0, 1)$ makes $\rho_N$ a genuine diagonal state, and $\rho_N \to |1\rangle\langle 1|$ in trace norm, so $F$ is compact. Direct evaluation gives $\Tr(\tau_N(-\ln\sigma)) - S(\tau_N) = N^{-1}\sum_{j=N+1}^{2N}(\ln j + 3\ln\ln(j+2) - \ln c) - \ln N = 3\ln\ln N + O(1)$, so
+\[
+D(\rho_N \| \sigma) = (1 - \varepsilon_N)\ln(1/\sigma_1) - h_2(\varepsilon_N) + \varepsilon_N(3\ln\ln N + O(1)) \xrightarrow{N \to \infty} \ln(1/\sigma_1) = D(|1\rangle\langle 1| \| \sigma),
+\]
+showing that $D(\cdot \| \sigma)$ is finite and continuous on the compact set $F$. Every state $p \in \cA_d = \overline{\conv}(F)$ is diagonal in $\{|j\rangle\}$ with entries $p_j = \langle j|p|j\rangle$. Define $d_j(x) := x\ln(x/\sigma_j) - x + \sigma_j \ge 0$ for $x \in [0, 1]$; each $d_j$ is continuous and convex, and $D(p \| \sigma) = \sum_{j=1}^\infty d_j(p_j)$. Because the continuous partial sums $\sum_{j=1}^m d_j(p_j)$ increase pointwise to the continuous function $D(p\|\sigma)$ on the compact set $F$, Dini's theorem yields $\delta_m := \sup_{p \in F} \sum_{j > m} d_j(p_j) \to 0$. For any integers $L > m \ge 1$, convexity of the finite sum $p \mapsto \sum_{j=m+1}^L d_j(p_j)$ extends the bound $\le \delta_m$ from $F$ to $\conv(F)$, continuity extends it to $\cA_d = \overline{\conv}(F)$, and letting $L \to \infty$ gives $\sup_{p \in \cA_d} \sum_{j > m} d_j(p_j) \le \delta_m \to 0$. Thus $D(\cdot \| \sigma)$ is a uniform limit of continuous finite sums on $\cA_d$, hence finite, continuous, and bounded on the closed convex set $\cA_d$, whereas $S(\rho_N) = h_2(\varepsilon_N) + \varepsilon_N \ln N \to 1 \ne 0 = S(|1\rangle\langle 1|)$.
 \end{proof}
 
 \section{Machine Verification, Scope Transparency, and Reproducibility}
 
-The companion repository (\url{https://github.com/lluiseriksson/shirokov-entropy-continuity-conjecture}) provides four independent verification layers:
+The companion MIT-licensed repository (\url{https://github.com/lluiseriksson/shirokov-entropy-continuity-conjecture}, with pinned dependencies in \texttt{requirements.txt}) separates the analytic paper proofs in Sections~2 to~5 from four supporting computational and formal verification layers:
 \begin{enumerate}
-\item \textbf{Exact zero-float rational interval verification} (\texttt{verify/verify\_\allowbreak{}zero\_\allowbreak{}float.py}): AST-audited with tuple $(0, 0, 0)$ (zero float literals, zero \texttt{float()} calls, zero floating-point numeric imports). Certifies every rational identity, geometric series, and transcendental constant enclosure ($S_*(n_1)$, $8S_*(n_1)$, $Z_{\mathrm{bound}}(1)$, Proposition~\ref{prop:witness} closed forms, mixed pinching gap, tetrahedral minimax witness, and compactness lower bound) using exact \texttt{fractions.Fraction} interval arithmetic with verified series guards ($|y| < 1$) and rigorous tail bounds, and checks digit-for-digit parity against \texttt{paper/main.tex}.
-\item \textbf{60-digit precision verification} (\texttt{verify/hp\_\allowbreak{}check.py}): Independently verifies all closed-form constants, partition-function series convergence on the active witness sector for $\lambda \in \{1, 1/2, 1/4, 1/10\}$, and non-commuting multi-block pinching inequalities using \texttt{mpmath} at 60 decimal digits (\texttt{HP\_\allowbreak{}ALL\_\allowbreak{}PASS}).
-\item \textbf{Adversarial test suite} (\texttt{tests/test\_\allowbreak{}shirokov\_\allowbreak{}conjecture.py}): Runs cleanly under \texttt{pytest -W error} (8 tests), including adversarial negative controls for unrotated basis divergence, pinching sharpness, non-convexity, $g(H) > 0$ discontinuity, and invalid-domain guards.
-\item \textbf{Pure \texttt{Init}-only Lean~4.36.0 mechanization} (\texttt{lean/ShirokovEntropy/Basic.lean}, \texttt{lean/AuditAxioms.lean}): Compiles cleanly with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_\allowbreak{}decide}. All 17 audited theorems depend only on standard axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$.
+\item \textbf{Exact zero-float rational interval verification} (\texttt{verify/verify\_\allowbreak{}zero\_\allowbreak{}float.py}): AST-audited with tuple $(0, 0, 0)$ (zero float literals, zero \texttt{float()} calls, zero floating-point numeric imports). Computes outward rational enclosures via \texttt{fractions.Fraction} (with verified series guards $|y| < 1$ and rigorous tail remainders) for all 18 rows of Table~\ref{tab:constants}, performs finite-index spot checks of geometric partial sums and tetrahedral Bloch-vector orthogonality, and asserts verbatim digit-for-digit presence of all 36 lower and upper decimal endpoints in \texttt{paper/main.tex} (failing if \texttt{paper/main.tex} is absent).
+\item \textbf{High-precision numerical checks} (\texttt{verify/hp\_\allowbreak{}check.py}): Runs \texttt{mpmath} at 60-digit working precision (\texttt{HP\_\allowbreak{}ALL\_\allowbreak{}PASS}) to cross-check all 18 table quantities, evaluate the active-sector witness partition function $Z_{\mathrm{active}}(\lambda) = \sum_{k=1}^\infty (7/8^k)^{\lambda 2^k}$ for $\lambda \in \{1, 1/2, 1/4, 1/10\}$ with an explicit tail bound for $k \ge 9$ ($\le (7/8^9)^{51}/(1 - 8^{-51}) < 10^{-300}$), and test an assembled 4-block non-commuting convex family (direct sum of four $2\times 2$ rotated qubit blocks) confirming $2 \le \Tr\Psi(\rho) \le 3 \le 4$, $S(\sigma) \le S_*(2)$, and $D(\sigma \| \gamma_*) \le S_*(2)$.
+\item \textbf{Adversarial test suite} (\texttt{tests/test\_\allowbreak{}shirokov\_\allowbreak{}conjecture.py}): Runs cleanly under \texttt{pytest -W error} (9 tests), checking AST hygiene, all 36 manuscript endpoints, cross-parity with \texttt{hp\_\allowbreak{}check.py}, finite-index numerical controls for unrotated basis divergence, pinching sharpness, non-convexity, $g(H_0)=1$ energy and entropy behavior, Proposition~\ref{prop:sharp}(d) ($N \ge 3$), and invalid-domain guards.
+\item \textbf{Pure \texttt{Init}-only Lean~4.36.0 mechanization} (\texttt{lean/ShirokovEntropy/Basic.lean}, \texttt{lean/AuditAxioms.lean}): Compiles cleanly with \texttt{-DwarningAsError=true} and complete kernel-checked proofs. All 17 audited theorems depend only on standard axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$.
 \end{enumerate}
 
-Table~\ref{tab:lean-scope} gives an explicit one-to-one audit of the Lean~4 mechanization scope. The infinite-dimensional functional-analytic and operator-theoretic arguments (Holevo compactness, Stinespring isometry and purification, Dini uniformity, finite-dimensional hyperplane separation, operator monotonicity of $\ln$, and spectral theorem) are proved in full detail in Sections~2 to~5 of this paper; the Lean~4 module machine-checks the underlying universally quantified finite-sum, projective-convexity, mollification, partition-dominance, and exact dyadic-shell witness identities.
+Table~\ref{tab:lean-scope} gives an explicit mapping of all 17 audited Lean~4 declarations. The Lean module contains no formalization of Hilbert-space operators, trace-class spaces, von Neumann entropy, trace-norm compactness, infinite-dimensional separation, or limiting operations; those analytic arguments are proved on paper in Sections~2 to~5 (building on standard results cited there), while the Lean~4 module machine-checks the underlying universally quantified finite-sum, cleared-denominator integer, and natural-number recurrence identities.
 
 \begin{table}[htbp]
 \centering
-\caption{Explicit scope mapping between paper results and pure \texttt{Init}-only Lean~4.36.0 declarations in \texttt{lean/ShirokovEntropy/Basic.lean} (all axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$).}
+\caption{Explicit scope mapping of all 17 audited pure \texttt{Init}-only Lean~4.36.0 declarations in \texttt{lean/ShirokovEntropy/Basic.lean} (all axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$). Analytic limits and operator-theoretic steps are paper proofs.}
 \label{tab:lean-scope}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}}
 \toprule
-Paper Result & Lean~4 Declaration(s) & Scope Mechanized \\
+Paper Step & Lean~4 Declaration(s) (17 audited) & Exact Scope Mechanized \\
 \midrule
-Lemma~\ref{lem:compact}(b) & \texttt{countLe\_\allowbreak{}complement}, \texttt{sumNat\_\allowbreak{}ge\_\allowbreak{}large\_\allowbreak{}count}, \texttt{pigeonhole\_\allowbreak{}half\_\allowbreak{}small} & Universally quantified pigeonhole density $|G| \ge N/2$ for all $N, S, f$ \\
-Proposition~\ref{prop:amplifier}(a) & \texttt{dyadic\_\allowbreak{}geom\_\allowbreak{}sum\_\allowbreak{}exact}, \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}lower}, \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}upper} & Universally quantified finite-sum bounds $2 \le \Tr(\Psi_M(\rho)) \le 4$ \\
-Proposition~\ref{prop:amplifier}(b) & \texttt{projective\_\allowbreak{}convexity\_\allowbreak{}identity} & Exact projective normalization identity for convexity of $\widehat{\cB}$ \\
-Proposition~\ref{prop:mollify}(a,b) & \texttt{mollification\_\allowbreak{}exponent\_\allowbreak{}dominance}, \texttt{mollification\_\allowbreak{}tail\_\allowbreak{}energy\_\allowbreak{}bound} & Rational exponent dominance $\lambda(h/m) \ge h/m^2$ and tail bound $h/m \le h/M$ \\
-Theorem~\ref{thm:main}, eq.~\eqref{eq:partition-bound} & \texttt{partition\_\allowbreak{}block\_\allowbreak{}dominance} & Kernel-sector dominance $n_k < (n_k+2)^r$ for all $n_k, r \ge 1$ \\
-Proposition~\ref{prop:witness}(a,b) & \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}telescoping}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}tail\_\allowbreak{}threshold}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}divergence\_\allowbreak{}growth}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}exact}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}gamma\_\allowbreak{}norm\_\allowbreak{}exact}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}gamma\_\allowbreak{}weighted\_\allowbreak{}exact} & All-integer telescoping, $4k \le 4^k$, $m(m+1) \le 2^m$ ($m \ge 5$), exact amplifier trace $15/7$, Gibbs norm, and weighted energy series \\
+Lemma~\ref{lem:compact}(b) & \texttt{countLe\_\allowbreak{}complement}, \texttt{sumNat\_\allowbreak{}ge\_\allowbreak{}large\_\allowbreak{}count}, \texttt{pigeonhole\_\allowbreak{}half\_\allowbreak{}small} & Natural-number counting complement, threshold sum, and pigeonhole bound $N \le 2\cdot|\{i : N f_i \le 2S\}|$ \\
+Proposition~\ref{prop:amplifier}(a) & \texttt{dyadic\_\allowbreak{}geom\_\allowbreak{}sum\_\allowbreak{}exact}, \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}lower}, \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}upper\_\allowbreak{}scaled}, \texttt{dyadic\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}upper} & Natural-number finite sums: $2\sum_{k=0}^m q_k \le \sum_{k=0}^m 2^{k+1} q_k$ (weighted partial sum dominates twice retained mass) and $\sum_{k=0}^m 2^{k+1} q_k \le 4D$ under $q_0 \le D$, $4^k q_k \le D$ \\
+Proposition~\ref{prop:amplifier}(b) & \texttt{projective\_\allowbreak{}convexity\_\allowbreak{}identity} & Cleared-denominator integer polynomial identity for projective reweighting \\
+Proposition~\ref{prop:mollify}(a,b) & \texttt{mollification\_\allowbreak{}exponent\_\allowbreak{}dominance}, \texttt{mollification\_\allowbreak{}tail\_\allowbreak{}energy\_\allowbreak{}bound} & Cross-multiplied natural-number inequalities ($q \le pm \Rightarrow qh \le pmh$ and $M \le m \Rightarrow Mh \le mh$) \\
+Theorem~\ref{thm:main}, eq.~\eqref{eq:partition-bound} & \texttt{partition\_\allowbreak{}block\_\allowbreak{}dominance} & Natural-number integer-exponent bound $n_k < (n_k+2)^r$ ($r \ge 1$) \\
+Proposition~\ref{prop:witness}(a,b) & \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}telescoping}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}tail\_\allowbreak{}threshold}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}divergence\_\allowbreak{}growth}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}amplifier\_\allowbreak{}trace\_\allowbreak{}exact}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}gamma\_\allowbreak{}norm\_\allowbreak{}exact}, \texttt{dyadic\_\allowbreak{}shell\_\allowbreak{}gamma\_\allowbreak{}weighted\_\allowbreak{}exact} & Finite-sum cleared-denominator identities for telescoping, $4k \le 4^k$, $m(m+1) \le 2^m$ ($m \ge 5$), and witness partial sums (series limits taken on paper) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -575,7 +580,7 @@ Proposition~\ref{prop:witness}(a,b) & \texttt{dyadic\_\allowbreak{}shell\_\allow
 
 \section{Certified Exact Constants and Witness Parameters}
 
-Table~\ref{tab:constants} lists the exact closed-form constants and certified rational decimal enclosures produced by \texttt{verify/verify\_\allowbreak{}zero\_\allowbreak{}float.py} (AST $(0,0,0)$) and cross-checked to 60 digits by \texttt{verify/hp\_\allowbreak{}check.py}. All decimal intervals are guaranteed enclosures (floor for lower bound, ceiling for upper bound) of width strictly less than $10^{-10}$.
+Table~\ref{tab:constants} lists the exact closed-form constants and certified rational decimal enclosures produced by \texttt{verify/verify\_\allowbreak{}zero\_\allowbreak{}float.py} (AST $(0,0,0)$) and cross-checked at 60-digit working precision by \texttt{verify/hp\_\allowbreak{}check.py}. All decimal intervals are outward enclosures (floor for lower bound, ceiling for upper bound) of width at most $10^{-10}$ (at most $10^{-12}$ for $\ln 2$ and $e^{-1}$).
 
 \begin{table}[htbp]
 \centering
@@ -608,19 +613,34 @@ Tetrahedral minimax $D(\sigma_r\|\gamma_*)$ & $\ln 2$ & $0.6931471805$ & $0.6931
 \end{tabular}
 \end{table}
 
-For the tetrahedral non-commuting minimax witness certified in \texttt{verify\_\allowbreak{}zero\_\allowbreak{}float.py}, the four pure qubit states have Bloch vectors $\frac{1}{\sqrt{3}}(\pm 1, \pm 1, \pm 1)$ with an even number of minus signs: $\{(+1,+1,+1), (+1,-1,-1), (-1,+1,-1), (-1,-1,+1)\}/\sqrt{3}$. They sum to zero (so $\gamma_* = I_2/2$), have pairwise Hilbert and Schmidt inner product $\frac{1}{3}$, and attain exact minimax equality $\min_\gamma \max_{1 \le r \le 4} D(\sigma_r \| \gamma) = \ln 2 = S(\gamma_*)$.
+For the tetrahedral non-commuting witness in \texttt{verify\_\allowbreak{}zero\_\allowbreak{}float.py}, the four pure qubit states $\sigma_1, \dots, \sigma_4$ have Bloch vectors $v_1 = (+1,+1,+1)/\sqrt{3}$, $v_2 = (+1,-1,-1)/\sqrt{3}$, $v_3 = (-1,+1,-1)/\sqrt{3}$, and $v_4 = (-1,-1,+1)/\sqrt{3}$. Integer vector checks confirm $\sum_{r=1}^4 v_r = 0$ (so $\frac{1}{4}\sum_{r=1}^4 \sigma_r = I_2/2$) and pairwise Euclidean inner products $v_r \cdot v_s = -1/3$ ($r \ne s$), giving Hilbert-Schmidt inner products $\Tr(\sigma_r \sigma_s) = (1 + v_r \cdot v_s)/2 = 1/3$. For any qubit state $\gamma$, Donald's identity gives
+\[
+\max_{1 \le r \le 4} D(\sigma_r \| \gamma) \ge \frac{1}{4}\sum_{r=1}^4 D(\sigma_r \| \gamma) = S(I_2/2) + D(I_2/2 \| \gamma) = \ln 2 + D(I_2/2 \| \gamma) \ge \ln 2,
+\]
+with equality attained at $\gamma = I_2/2$, confirming $\min_\gamma \max_{1 \le r \le 4} D(\sigma_r \| \gamma) = \ln 2$.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
+\raggedright
 
 \bibitem{ArakiLieb1970}
 H.~Araki and E.~H.~Lieb,
 \emph{Entropy inequalities},
 Commun. Math. Phys. 18 (1970), pp.~160 to 170.
 
+\bibitem{Donald1987}
+M.~J.~Donald,
+\emph{Further results on the relative entropy},
+Math. Proc. Cambridge Philos. Soc. 101(2) (1987), pp.~363 to 373.
+
 \bibitem{Holevo2001}
 A.~S.~Holevo,
 \emph{Statistical Structure of Quantum Theory},
 Lecture Notes in Physics, Vol.~m67, Springer, Berlin, 2001.
+
+\bibitem{HolevoShirokov2005}
+A.~S.~Holevo and M.~E.~Shirokov,
+\emph{Continuous ensembles and the $\chi$-capacity of infinite-dimensional channels},
+Theory Probab. Appl. 50(1) (2005), pp.~86 to 98, \texttt{arXiv:quant-ph/0408176}.
 
 \bibitem{LiebRuskai1973}
 E.~H.~Lieb and M.~B.~Ruskai,
@@ -637,10 +657,17 @@ G.~Lindblad,
 \emph{Expectations and entropy inequalities for finite quantum systems},
 Commun. Math. Phys. 39 (1974), pp.~111 to 119.
 
+\bibitem{Lindblad1975}
+G.~Lindblad,
+\emph{Completely positive maps and entropy inequalities},
+Commun. Math. Phys. 40 (1975), pp.~147 to 151.
+
 \bibitem{Shirokov2006}
 M.~E.~Shirokov,
 \emph{Entropic characteristics of subsets of states},
-Izvestiya: Mathematics 70(6) (2006) and 71(1) (2007), \texttt{arXiv:quant-ph/0510073}.
+preprint \texttt{arXiv:quant-ph/0510073} (2005); published in two parts as
+\emph{Entropy characteristics of subsets of states. I, II},
+Izvestiya: Mathematics 70(6) (2006), pp.~1265 to 1292, and 71(1) (2007), pp.~185 to 214.
 
 \bibitem{Shirokov2010}
 M.~E.~Shirokov,
@@ -650,7 +677,9 @@ Commun. Math. Phys. 296(3) (2010), pp.~625 to 654, \texttt{arXiv:0904.1963}.
 \bibitem{Shirokov2011}
 M.~E.~Shirokov,
 \emph{The output entropy of quantum channels and operations},
-Sbornik: Mathematics 202(10) (2011), \texttt{arXiv:1002.0230}.
+preprint \texttt{arXiv:1002.0230} (2010); published as
+\emph{The continuity of the output entropy of positive maps},
+Sbornik: Mathematics 202(10) (2011), pp.~1537 to 1564.
 
 \bibitem{Shirokov2012}
 M.~E.~Shirokov,

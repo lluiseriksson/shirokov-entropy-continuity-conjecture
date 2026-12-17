@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Python dependencies
-        run: pip install --upgrade pip mpmath pytest
+        run: pip install --upgrade pip && pip install -r requirements.txt
       - name: Run zero-float rational interval verification
         run: python3 verify/verify_zero_float.py
       - name: Run 60-digit mpmath verification

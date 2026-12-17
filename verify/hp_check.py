@@ -1,4 +1,6 @@
-"""50-digit high-precision mpmath verification for Shirokov (2012) Conjectures 1 and 2."""
+"""High-precision mpmath verification (60-digit working precision) for Shirokov (2012)
+Conjectures 1 and 2, including rigorous tail bounds for the active witness partition
+function and an assembled finite-block non-commuting convex family test."""
 
 from __future__ import annotations
 
@@ -13,24 +15,56 @@ def h2(q: mp.mpf) -> mp.mpf:
     return -q * mp.log(q) - (1 - q) * mp.log(1 - q)
 
 
-def vn_entropy_2x2(rho: mp.matrix) -> mp.mpf:
+def eigs_2x2(rho: mp.matrix) -> tuple[mp.mpf, mp.mpf]:
     tr = rho[0, 0] + rho[1, 1]
     det = rho[0, 0] * rho[1, 1] - rho[0, 1] * rho[1, 0]
     disc = mp.sqrt(max(mp.mpf(0), tr * tr - 4 * det))
-    l1 = (tr + disc) / 2
-    l2 = (tr - disc) / 2
+    return (tr + disc) / 2, (tr - disc) / 2
+
+
+def vn_entropy_2x2(rho: mp.matrix) -> mp.mpf:
     res = mp.mpf(0)
-    for l in (l1, l2):
+    for l in eigs_2x2(rho):
         if l > 0:
             res -= l * mp.log(l)
     return res
+
+
+def rel_entropy_2x2(sigma: mp.matrix, gamma: mp.matrix) -> mp.mpf:
+    """Compute unnormalized block relative entropy Tr(sigma(ln sigma - ln gamma) - sigma + gamma)
+    for 2x2 real symmetric positive semidefinite matrices (gamma > 0)."""
+    # Diagonalize symmetric 2x2 matrices explicitly
+    def diag_2x2(M: mp.matrix):
+        l1, l2 = eigs_2x2(M)
+        if abs(M[0, 1]) < mp.mpf("1e-55"):
+            if M[0, 0] >= M[1, 1]:
+                return [M[0, 0], M[1, 1]], [mp.matrix([1, 0]), mp.matrix([0, 1])]
+            return [M[1, 1], M[0, 0]], [mp.matrix([0, 1]), mp.matrix([1, 0])]
+        v1 = mp.matrix([M[0, 1], l1 - M[0, 0]])
+        v1 = v1 / mp.sqrt(v1[0] ** 2 + v1[1] ** 2)
+        v2 = mp.matrix([-v1[1], v1[0]])
+        return [l1, l2], [v1, v2]
+
+    s_vals, s_vecs = diag_2x2(sigma)
+    g_vals, g_vecs = diag_2x2(gamma)
+    total = mp.mpf(0)
+    for a in range(2):
+        sa = s_vals[a]
+        for b in range(2):
+            gb = g_vals[b]
+            ov = (s_vecs[a][0] * g_vecs[b][0] + s_vecs[a][1] * g_vecs[b][1]) ** 2
+            if sa > 0:
+                total += ov * (sa * (mp.log(sa) - mp.log(gb)) - sa + gb)
+            else:
+                total += ov * gb
+    return total
 
 
 def check_all() -> None:
     ln2 = mp.log(2)
     inve = mp.exp(-1)
 
-    # 1. Amplifier entropy cap S(n1) and 8 S(n1)
+    # 1. Amplifier entropy cap S_*(n1) and 8 S_*(n1)
     for n1 in [1, 2, 4, 8, 16]:
         S = mp.log(n1) + inve + 1 + 5 * ln2
         E = 8 * S
@@ -43,7 +77,6 @@ def check_all() -> None:
     assert abs(z1 - (1 + 1 / (mp.e - 1))) < mp.mpf("1e-50")
 
     # 3. Dyadic-shell pure-state witness exact closed forms
-    # Block weights q_k = 15 / 16^k (k >= 1)
     tr_psi_series = mp.nsum(lambda k: (2 ** k) * mp.mpf(15) / (16 ** k), [1, mp.inf])
     assert abs(tr_psi_series - mp.mpf(15) / 7) < mp.mpf("1e-50")
 
@@ -63,41 +96,67 @@ def check_all() -> None:
     assert abs(energy_series - energy_closed) < mp.mpf("1e-48")
     print("HP witness Energy:", mp.nstr(energy_closed, 25))
 
-    # Verify g(H) = 0 partition function convergence on witness active sector for multiple lambdas
+    # 4. Active-sector witness partition function Z_active(lam) = sum_{k>=1} (7 / 8^k)^(lam * 2^k)
+    #    with explicit rigorous tail bound for k >= 9 (where lam * 2^k >= 51 for all tested lam >= 0.1).
     for lam in [mp.mpf(1), mp.mpf("0.5"), mp.mpf("0.25"), mp.mpf("0.1")]:
-        z_active = mp.nsum(
-            lambda k: mp.exp(-lam * (2 ** k) * (3 * k * ln2 - mp.log(7))),
-            [1, mp.inf],
+        partial_8 = sum((mp.mpf(7) / (8 ** k)) ** (lam * (2 ** k)) for k in range(1, 9))
+        assert lam * (2 ** 9) >= 51
+        tail_upper = ((mp.mpf(7) / (8 ** 9)) ** 51) / (1 - mp.mpf(8) ** (-51))
+        assert tail_upper < mp.mpf("1e-300")
+        print(
+            f"HP witness Z_active(lam={mp.nstr(lam, 5)}): "
+            f"{mp.nstr(partial_8, 18)} (tail <= {mp.nstr(tail_upper, 4)})"
         )
-        assert mp.isfinite(z_active) and z_active > 0
-        print(f"HP witness Z_active(lam={mp.nstr(lam, 5)}): {mp.nstr(z_active, 18)}")
 
-    # 4. Non-commuting multi-block convex family stress test (finite-block truncation K=12):
-    #    Each block k has 2x2 non-commuting pure states rotated by angle theta_k = pi/(k+2)
-    #    with block weight p_k = 15/16^k, checking pinching inequality and minimax Gibbs bound.
-    for k in range(1, 13):
-        theta = mp.pi / (k + 2)
-        c, s = mp.cos(theta), mp.sin(theta)
-        # Pure state |psi> = [c, s]
-        rho_pure = mp.matrix([[c * c, c * s], [c * s, s * s]])
-        # Pinching P=|0><0|, Q=|1><1|
-        h_pinch = h2(s * s)
-        h_pure = vn_entropy_2x2(rho_pure)
-        assert abs(h_pure) < mp.mpf("1e-50")
-        assert abs((h_pinch - h_pure) - h2(s * s)) < mp.mpf("1e-50")
-        # Mixed state (1/2) rho_pure + (1/2) I/2
-        rho_mix = mp.mpf("0.5") * rho_pure + mp.mpf("0.25") * mp.eye(2)
-        q_mix = rho_mix[1, 1]
-        h_mix = vn_entropy_2x2(rho_mix)
-        gap = h2(q_mix) - h_mix
-        assert 0 < gap < h2(q_mix)
+    # 5. Assembled 4-block non-commuting convex family test (8-dimensional space = direct sum of four 2x2 blocks):
+    #    Two non-commuting extreme states rho^(0), rho^(1) with block weights q_k = 15/16^k (normalized on 4 blocks)
+    #    and distinct block rotation angles theta_k^(0) = pi/(k+2), theta_k^(1) = pi/(k+2) + pi/3.
+    K_blocks = 4
+    raw_w = [mp.mpf(15) / (16 ** k) for k in range(1, K_blocks + 1)]
+    norm_w = sum(raw_w)
+    w = [x / norm_w for x in raw_w]  # exact sum = 1, tail weights <= 4^{-(k-1)}
 
-    # 5. Exact mixed pinching witness (q = 1/5, p = 1/2)
+    def make_state(alpha: mp.mpf) -> list[mp.matrix]:
+        blocks = []
+        for idx in range(K_blocks):
+            k = idx + 1
+            t0 = mp.pi / (k + 2)
+            t1 = t0 + mp.pi / 3
+            p0 = mp.matrix([[mp.cos(t0) ** 2, mp.cos(t0) * mp.sin(t0)],
+                            [mp.cos(t0) * mp.sin(t0), mp.sin(t0) ** 2]])
+            p1 = mp.matrix([[mp.cos(t1) ** 2, mp.cos(t1) * mp.sin(t1)],
+                            [mp.cos(t1) * mp.sin(t1), mp.sin(t1) ** 2]])
+            blocks.append(w[idx] * ((1 - alpha) * p0 + alpha * p1))
+        return blocks
+
+    # Build amplified normalized states sigma(alpha) for grid alpha in [0, 1]
+    def amp_norm(blocks: list[mp.matrix]) -> tuple[mp.mpf, list[mp.matrix]]:
+        amp = [(2 ** (idx + 1)) * blocks[idx] for idx in range(K_blocks)]
+        tr = sum(M[0, 0] + M[1, 1] for M in amp)
+        return tr, [M / tr for M in amp]
+
+    # Reference state gamma_* = midpoint sigma(1/2) in B_hat
+    _, gamma_star = amp_norm(make_state(mp.mpf("0.5")))
+    S_cap = mp.log(2) + inve + 1 + 5 * ln2  # n1 = 2 (first block is 2x2)
+    max_D = mp.mpf(0)
+    for num in range(11):
+        alpha = mp.mpf(num) / 10
+        tr_psi, sig = amp_norm(make_state(alpha))
+        assert 2 <= tr_psi <= 3 <= 4
+        ent_sig = sum(vn_entropy_2x2(M) for M in sig)
+        assert ent_sig <= S_cap
+        D_val = sum(rel_entropy_2x2(sig[i], gamma_star[i]) for i in range(K_blocks))
+        assert D_val <= S_cap
+        if D_val > max_D:
+            max_D = D_val
+    print(f"HP assembled 4-block non-commuting family: max D(sigma||gamma_*)={mp.nstr(max_D, 12)} <= S_*(2)={mp.nstr(S_cap, 12)}")
+
+    # 6. Exact mixed pinching witness (q = 1/5, p = 1/2)
     gap_mix = h2(mp.mpf(7) / 20) - h2(mp.mpf(1) / 4)
     print("HP mixed pinching gap:", mp.nstr(gap_mix, 20))
     print("HP mixed pinching upper h2(7/20):", mp.nstr(h2(mp.mpf(7) / 20), 20))
 
-    # 6. Compactness contradiction lower bound at eps=1/4, N=2^24
+    # 7. Compactness contradiction lower bound at eps=1/4, N=2^24
     lb = mp.mpf("0.5") * (mp.mpf(1) / 8 * 23 * ln2 - ln2)
     print("HP compactness LB (eps=1/4, N=2^24):", mp.nstr(lb, 20))
     assert lb > mp.mpf("0.64")

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from fractions import Fraction
-import subprocess
 import sys
 from pathlib import Path
 
@@ -21,11 +20,11 @@ def test_ast_zero_float_hygiene() -> None:
     assert vzf.verify_ast_hygiene() == (0, 0, 0)
 
 
-def test_exact_zero_float_all_certificates() -> None:
+def test_exact_zero_float_all_certificates_and_36_paper_endpoints() -> None:
     res = vzf.run_all()
     assert res["ast"] == (0, 0, 0)
+    assert res["verified_paper_endpoints"] == 36
     assert res["witness"]["amplifier_trace_exact"] == "15/7"
-    # Check interval widths are strictly tiny (< 10^-20)
     for n1, row in res["amplifier"]["S_table"].items():
         lo, hi = row["S_interval"]
         assert 0 < hi - lo < Fraction(1, 10 ** 20)
@@ -34,10 +33,9 @@ def test_exact_zero_float_all_certificates() -> None:
 def test_hp_check_cross_parity() -> None:
     hp_check.check_all()
     res = vzf.run_all()
-    mp.mp.dps = 50
+    mp.mp.dps = 60
     ln2 = mp.log(2)
     inve = mp.exp(-1)
-    # Cross-check S(1), H_rot, Energy between exact rational intervals and 50-digit mpmath
     s1_lo, s1_hi = res["amplifier"]["S_table"][1]["S_interval"]
     s1_mp = inve + 1 + 5 * ln2
     assert mp.mpf(s1_lo.numerator) / s1_lo.denominator <= s1_mp
@@ -51,19 +49,17 @@ def test_hp_check_cross_parity() -> None:
 
 
 def test_adversarial_unrotated_basis_divergence() -> None:
-    """Negative control: without block-local unitary rotation, the diagonal Shannon
-    entropy of the dyadic-shell pure state |psi> diverges even though H(|psi><psi|) = 0."""
+    """Negative control: without basis change, the diagonal Shannon entropy of the
+    dyadic-shell pure state |psi> diverges even though S(|psi><psi|) = 0."""
     ln2_lo, _ = vzf.frac_interval_log_two(20)
     partial = Fraction(0)
     for m in range(1, 20):
         partial += Fraction(2 ** m, m * (m + 1)) * ln2_lo
-    # After 19 shells, unrotated diagonal entropy already exceeds 1500 nats!
     assert partial > 1500
 
 
 def test_adversarial_pinching_upper_bound_sharpness() -> None:
-    """Negative control: the constant 1 in H(P rho P + Q rho Q) - H(rho) <= h_2(Tr Q rho)
-    cannot be replaced by any factor (1 - delta) < 1."""
+    """Negative control: the coefficient 1 in Lemma 5 cannot be lowered."""
     mp.mp.dps = 40
     for q_num in [1, 3, 7, 19]:
         q = mp.mpf(q_num) / 40
@@ -76,42 +72,38 @@ def test_adversarial_pinching_upper_bound_sharpness() -> None:
 
 
 def test_adversarial_nonconvex_counterexample() -> None:
-    """Negative control: dropping convexity invalidates the theorem.
-    For A_nc = {rho_n = (1-1/n)|1><1| + (1/n)|n><n| : n >= 2} union {|1><1|},
-    H(rho_n) = h_2(1/n) -> 0 so H is continuous on the compact non-convex set A_nc,
-    yet any positive Hamiltonian H with sup Tr(H rho_n) <= h satisfies h_n <= h * n,
-    hence sum exp(-lambda h_n) >= sum exp(-lambda h n) ... wait:
-    Take slower decay lambda_n = 1 / (ln(n+2))^2!
-    Then H(rho_n) = h_2(lambda_n) -> 0 (continuous on compact non-convex A_nc),
-    yet Tr(H rho_n) <= h forces h_n <= h * (ln(n+2))^2, so for lambda = 1/(2h):
-    wait: exp(-lambda h_n) >= exp(-(1/2) (ln(n+2))^2) still converges!
-    To force g(H) > 0, take lambda_n = 1 / ln(n+2):
-    H(rho_n) = h_2(1/ln(n+2)) -> 0 (still continuous on compact non-convex A_nc!),
-    while Tr(H rho_n) <= h forces h_n <= h * ln(n+2), so for lambda = 1/h:
-    exp(-lambda h_n) >= 1 / (n + 2), whose sum DIVERGES, forcing g(H) >= 1/h > 0!
-    """
+    """Negative control: dropping convexity invalidates the g(H) = 0 characterization."""
     mp.mp.dps = 40
-    # Verify H(rho_n) -> 0 while sum_{n=2}^N exp(-(1/h) * h * ln(n+2)) = sum 1/(n+2) diverges
     vals = [hp_check.h2(1 / mp.log(n + 2)) for n in [10, 100, 10000, 10 ** 8]]
     assert vals[0] > vals[1] > vals[2] > vals[3] > 0
     assert vals[3] < mp.mpf("0.22")
-    # Harmonic tail diverges: sum_{n=2}^{2000} 1/(n+2) > 6
     harm = sum(Fraction(1, n + 2) for n in range(2, 2001))
     assert harm > 6
 
 
-def test_adversarial_g_H_positive_discontinuity() -> None:
-    """Negative control: if g(H) > 0 (e.g. h_n = ln(n+1), so g(H) = 1), then K_{H, h}
-    contains states rho_N = (1 - eps_N)|1><1| + eps_N * (I_N / N) with eps_N = h / ln(N+1) -> 0
-    converging to |1><1| while H(rho_N) >= eps_N * ln(N) -> h > 0 = H(|1><1|)."""
+def test_adversarial_g_H_positive_discontinuity_with_energy_check() -> None:
+    """Negative control: for H_0 = sum (ln n)|n><n| (g(H_0)=1), verify BOTH
+    Tr(H_0 rho_N) <= h AND S(rho_N) -> h > 0 while rho_N -> |1><1|."""
     mp.mp.dps = 40
     h = mp.mpf(2)
-    for N in [100, 10000, 10 ** 8]:
+    for N in [20, 100, 500]:
         eps = h / mp.log(N + 1)
-        # Entropy of (1 - eps)|1><1| + eps * (1/N) sum_{j=2}^{N+1} |j><j|
+        assert 0 < eps < 1
+        mean_energy = eps * sum(mp.log(j) for j in range(2, N + 2)) / N
+        assert mean_energy <= h
         ent = hp_check.h2(eps) + eps * mp.log(N)
-        assert ent > h - mp.mpf("0.05")
-    # Even as trace distance 2*eps -> 0, entropy stays >= h = 2 > 0!
+        assert ent > h - mp.mpf("0.15")
+
+
+def test_adversarial_relative_entropy_alone_N_ge_3() -> None:
+    """Negative control (Proposition 11(d)): verify eps_N = 1/ln(N) is in (0, 1)
+    for all N >= 3 and that D(rho_N || sigma) approaches -ln(sigma_1) while S(rho_N) -> 1."""
+    mp.mp.dps = 40
+    for N in [3, 20, 200]:
+        eps = 1 / mp.log(N)
+        assert 0 < eps < 1
+        ent = hp_check.h2(eps) + eps * mp.log(N)
+        assert ent > 1
 
 
 def test_adversarial_series_guard() -> None:

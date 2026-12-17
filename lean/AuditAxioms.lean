@@ -1,0 +1,19 @@
+import ShirokovEntropy
+
+#print axioms ShirokovEntropy.countLe_complement
+#print axioms ShirokovEntropy.sumNat_ge_large_count
+#print axioms ShirokovEntropy.pigeonhole_half_small
+#print axioms ShirokovEntropy.dyadic_geom_sum_exact
+#print axioms ShirokovEntropy.dyadic_amplifier_trace_lower
+#print axioms ShirokovEntropy.dyadic_amplifier_trace_upper_scaled
+#print axioms ShirokovEntropy.dyadic_amplifier_trace_upper
+#print axioms ShirokovEntropy.projective_convexity_identity
+#print axioms ShirokovEntropy.mollification_exponent_dominance
+#print axioms ShirokovEntropy.mollification_tail_energy_bound
+#print axioms ShirokovEntropy.partition_block_dominance
+#print axioms ShirokovEntropy.dyadic_shell_telescoping
+#print axioms ShirokovEntropy.dyadic_shell_tail_threshold
+#print axioms ShirokovEntropy.dyadic_shell_divergence_growth
+#print axioms ShirokovEntropy.dyadic_shell_amplifier_trace_exact
+#print axioms ShirokovEntropy.dyadic_shell_gamma_norm_exact
+#print axioms ShirokovEntropy.dyadic_shell_gamma_weighted_exact

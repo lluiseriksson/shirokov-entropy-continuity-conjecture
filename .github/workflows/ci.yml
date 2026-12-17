@@ -1,0 +1,55 @@
+name: Verify Shirokov Entropy Continuity Resolution
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install --upgrade pip mpmath pytest
+      - name: Run zero-float rational interval verification
+        run: python3 verify/verify_zero_float.py
+      - name: Run 60-digit mpmath verification
+        run: python3 verify/hp_check.py
+      - name: Run adversarial pytest suite
+        run: pytest -W error -v
+
+  verify-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4.36.0 and audit axioms
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean -DwarningAsError=true AuditAxioms.lean | tee axioms.out
+          python3 -c '
+          import pathlib, re, sys
+          for p in pathlib.Path(".").rglob("*.lean"):
+              if ".lake" in p.parts:
+                  continue
+              txt = p.read_text(encoding="utf-8")
+              for banned in ("sorry", "admit", "native_decide", "axiom "):
+                  if re.search(r"\b" + re.escape(banned.strip()) + r"\b", txt):
+                      sys.exit(f"Banned token {banned!r} in {p}")
+          ax_txt = pathlib.Path("axioms.out").read_text(encoding="utf-8")
+          for line in ax_txt.splitlines():
+              if "depends on axioms:" in line:
+                  for bad in ("Classical.choice", "Lean.ofReduceBool", "sorryAx"):
+                      if bad in line:
+                          sys.exit(f"Forbidden axiom {bad} in: {line}")
+          print("LEAN_AUDIT_PASS")
+          '

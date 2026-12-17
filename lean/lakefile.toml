@@ -1,0 +1,7 @@
+name = "ShirokovEntropy"
+version = "0.1.0"
+defaultTargets = ["ShirokovEntropy"]
+
+[[lean_lib]]
+name = "ShirokovEntropy"
+moreLeanArgs = ["-DwarningAsError=true"]

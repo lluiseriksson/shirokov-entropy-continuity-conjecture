@@ -4,7 +4,7 @@
   dyadic-shell witness identities backing the resolution of Shirokov (2012)
   Conjectures 1 and 2 (arXiv:1201.1093).
 
-  Zero external dependencies (Init only), zero sorry/admit/native_decide,
+  Zero external dependencies (Init only), complete kernel-checked proofs,
   compiled with -DwarningAsError=true.
 -/
 
